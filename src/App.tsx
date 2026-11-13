@@ -2,12 +2,17 @@ import { useMemo, useState } from "react";
 import { CitySearch } from "./components/CitySearch";
 import type { SelectedCity } from "./components/CitySearch";
 import { WeatherPanel } from "./components/WeatherPanel";
+import { FavouritesPanel } from "./components/FavouritesPanel";
 import { useWeather } from "./hooks/useWeather";
 import type { CityCoords } from "./hooks/useWeather";
+import { useFavourites } from "./hooks/useFavourites";
 import "./App.css";
 
 function App() {
   const [selectedCity, setSelectedCity] = useState<SelectedCity | null>(null);
+  const [limitMessage, setLimitMessage] = useState<string | null>(null);
+
+  const { favourites, add, remove, isFavourite, persistent } = useFavourites();
 
   // Memoised so the object identity only changes when a new city is selected.
   // A fresh object on every render would make useWeather's effect re-run on
@@ -28,6 +33,32 @@ function App() {
 
   function handleSelect(city: SelectedCity) {
     setSelectedCity(city);
+    setLimitMessage(null);
+  }
+
+  const isSaved = selectedCity
+    ? isFavourite(selectedCity.lat, selectedCity.lon)
+    : false;
+
+  function handleSave() {
+    if (!selectedCity) return;
+    if (isSaved) return;
+
+    const result = add(selectedCity);
+    if (!result.ok) {
+      if (result.reason === "limit") {
+        setLimitMessage(
+          "You can save up to 5 cities. Remove one to add another.",
+        );
+      }
+    } else {
+      setLimitMessage(null);
+    }
+  }
+
+  function handleRemove(id: string) {
+    remove(id);
+    setLimitMessage(null);
   }
 
   return (
@@ -41,25 +72,75 @@ function App() {
         <CitySearch onSelect={handleSelect} />
       </section>
 
-      {selectedCity && (
-        <section
-          className="app-weather container"
-          aria-label={`Weather for ${selectedCity.name}`}
-          aria-live="polite"
-        >
-          <h2 className="app-weather__city">
-            {selectedCity.name}
-            <span className="app-weather__country">{selectedCity.country}</span>
-          </h2>
-          <WeatherPanel
-            status={status}
-            data={data}
-            error={error}
-            cityName={selectedCity.name}
-            onRetry={retry}
+      <div
+        className={`app-main-layout container${
+          selectedCity ? " app-main-layout--with-weather" : ""
+        }`}
+      >
+        <aside className="app-sidebar" aria-label="Favourites">
+          <FavouritesPanel
+            favourites={favourites}
+            onSelect={handleSelect}
+            onRemove={handleRemove}
+            persistent={persistent}
           />
-        </section>
-      )}
+        </aside>
+
+        {selectedCity && (
+          <section
+            className="app-weather"
+            aria-label={`Weather for ${selectedCity.name}`}
+            aria-live="polite"
+          >
+            <div className="app-weather__header">
+              <div className="app-weather__title-row">
+                <h2 className="app-weather__city">
+                  {selectedCity.name}
+                  <span className="app-weather__country">
+                    {selectedCity.country}
+                  </span>
+                </h2>
+
+                <button
+                  type="button"
+                  className={`btn app-fav-star-btn${
+                    isSaved ? " app-fav-star-btn--saved" : ""
+                  }`}
+                  aria-pressed={isSaved}
+                  aria-label={
+                    isSaved
+                      ? `${selectedCity.name} is saved to favourites`
+                      : `Save ${selectedCity.name} to favourites`
+                  }
+                  onClick={handleSave}
+                >
+                  <span aria-hidden="true" className="app-fav-star-icon">
+                    {isSaved ? "★" : "☆"}
+                  </span>
+                  <span>{isSaved ? "Saved" : "Save"}</span>
+                </button>
+              </div>
+
+              {limitMessage && (
+                <p
+                  className="app-weather__limit-msg banner banner-warn"
+                  role="status"
+                >
+                  {limitMessage}
+                </p>
+              )}
+            </div>
+
+            <WeatherPanel
+              status={status}
+              data={data}
+              error={error}
+              cityName={selectedCity.name}
+              onRetry={retry}
+            />
+          </section>
+        )}
+      </div>
     </main>
   );
 }

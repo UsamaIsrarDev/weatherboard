@@ -1,0 +1,202 @@
+/* ── FavouritesPanel styles ────────────────────────────────────────────────── */
+
+.fav-panel {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-4) var(--sp-5);
+  box-shadow: var(--shadow-sm);
+}
+
+.fav-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.fav-panel__title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--clr-text-strong);
+}
+
+.fav-panel__counter {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  padding: 2px var(--sp-2);
+}
+
+.fav-panel__warning {
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--clr-warn);
+  background: color-mix(in srgb, var(--clr-warn) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--clr-warn) 30%, transparent);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-sm);
+}
+
+.fav-panel__empty {
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  line-height: var(--leading-normal);
+}
+
+.fav-panel__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+/* Individual favourite city chip */
+.fav-chip {
+  display: flex;
+  align-items: stretch;
+  background: var(--clr-surface-alt);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.fav-chip:hover {
+  border-color: var(--clr-accent);
+}
+
+/* Touch target at least 44x44px */
+.fav-chip__select {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  color: var(--clr-text-strong);
+  text-align: left;
+  cursor: pointer;
+  word-break: break-word;
+}
+
+.fav-chip__select:focus-visible {
+  outline: 2px solid var(--clr-accent);
+  outline-offset: -2px;
+}
+
+.fav-chip__name {
+  font-weight: 500;
+}
+
+.fav-chip__country {
+  font-size: var(--text-xs);
+  color: var(--clr-text-muted);
+  white-space: nowrap;
+}
+
+/* Remove button — minimum touch target 44x44px */
+.fav-chip__remove {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-left: 1px solid var(--clr-border);
+  color: var(--clr-text-muted);
+  cursor: pointer;
+  padding: 0;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.fav-chip__remove:hover {
+  color: var(--clr-error);
+  background: color-mix(in srgb, var(--clr-error) 10%, transparent);
+}
+
+.fav-chip__remove:focus-visible {
+  outline: 2px solid var(--clr-accent);
+  outline-offset: -2px;
+}
+
+.fav-chip__remove-icon {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+/* ── Modal Dialog ───────────────────────────────────────────────────────────── */
+
+.fav-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  padding: 0;
+  background: var(--clr-surface);
+  color: var(--clr-text);
+  box-shadow: var(--shadow-lg);
+  max-width: 90vw;
+  width: 380px;
+}
+
+.fav-dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.fav-dialog__content {
+  padding: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.fav-dialog__message {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--clr-text-strong);
+  margin: 0;
+  line-height: var(--leading-tight);
+}
+
+.fav-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.fav-dialog__btn {
+  min-height: 44px;
+  min-width: 80px;
+  justify-content: center;
+}
+
+.fav-dialog__btn--remove {
+  background: var(--clr-error);
+  color: #fff;
+  border-color: var(--clr-error);
+}
+
+.fav-dialog__btn--remove:hover {
+  background: color-mix(in srgb, var(--clr-error) 85%, #000);
+}

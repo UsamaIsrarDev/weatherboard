@@ -105,3 +105,51 @@ Agent ne Open-Meteo mein aaj ke guzre hue ghante bhi shamil kiye. Maine unhe fil
 
 Agent ne App.tsx mein har render par naya cityCoords object banaya, jis se useWeather ka effect infinite fetch/abort loop mein chala gaya (agent ke comment mein “stable reference” likha tha, jo galat tha). Maine useMemo se theek kiya.
 Agent ne selection ke baad input ki value par dobara search chalne diya, jis se “No cities found” ka phantom error aaya. Maine search aur display ki state alag ki.
+
+===========================================================================================================
+
+Add the Favourites feature (max 5 cities) using the existing architecture. First read src/App.tsx,
+src/components/CitySearch.tsx, src/hooks/useWeather.ts and src/index.css, and follow their patterns.
+
+Implement:
+
+1. src/lib/safeStorage.ts: a tiny wrapper around localStorage. Merely ACCESSING window.localStorage can
+   throw (blocked cookies, some private modes), and setItem can throw (quota). Wrap access, getItem and
+   setItem in try/catch. Export { get(key): string | null, set(key, value): boolean, isAvailable(): boolean }.
+   Never let a storage failure crash the app.
+2. src/hooks/useFavourites.ts:
+   - Favourite = { id, name, country, countryCode, lat, lon }, id = `${lat.toFixed(2)},${lon.toFixed(2)}`.
+   - MAX_FAVOURITES = 5.
+   - add(city) returns { ok: true } or { ok: false, reason: 'limit' | 'duplicate' }; remove(id);
+     isFavourite(lat, lon); expose { favourites, add, remove, isFavourite, persistent } where persistent
+     is false when storage is unavailable (favourites then still work in memory for the session).
+   - Load once from storage with VALIDATION: JSON.parse inside try/catch, must be an array, each item
+     needs string name/country and finite lat/lon, cap to 5. Corrupted data must be ignored, never crash.
+   - Persist on every change. Sync across tabs via the 'storage' event.
+   - Keep function identities stable (useCallback) and never create a new array/object unless the data
+     actually changed. (An unstable object identity previously caused an infinite refetch loop.)
+3. src/components/FavouritesPanel.tsx and FavouritesPanel.css: a quick-access panel.
+   - Saved cities as buttons (click calls onSelect with the same SelectedCity shape CitySearch uses:
+     { name, country, countryCode, lat, lon }). Show a "3/5" counter.
+   - A remove button per city with aria-label "Remove Karachi from favourites". Removal MUST ask for
+     confirmation using a native <dialog> opened with showModal() inside this same file:
+     "Remove Karachi from favourites?" with Cancel and Remove buttons. Escape closes it, and focus
+     returns to the button that opened it.
+   - Empty state: "No favourites yet. Search for a city and tap the star to save it."
+   - When persistent is false, show a visible note: "Saving is unavailable in this browser, so your
+     favourites will be lost when you close this tab."
+   - Touch targets at least 44x44px. At 375px width it must wrap with no horizontal scroll; on wide
+     screens it can sit beside the weather.
+4. App.tsx: add a star button next to the city heading. If the city is not saved, clicking it calls add().
+   If the limit is reached, show the inline message "You can save up to 5 cities. Remove one to add
+   another." (role="status"). If it is already saved, show a "Saved" state (aria-pressed="true"); removal
+   happens only through the panel (with confirmation). Selecting a favourite from the panel sets the
+   selected city so its weather loads. Keep the existing useMemo for cityCoords intact.
+
+Constraints:
+
+- Do NOT modify src/lib/safeFetch.ts, src/types/errors.ts, vite.config.ts, or anything in src/api.
+- Do NOT add dependencies.
+- Only create the files listed above; otherwise only edit App.tsx, App.css and the index.ts re-exports.
+- No PWA, offline or notification code yet.
+- Keep the code minimal and readable. At the end, list what you assumed.
