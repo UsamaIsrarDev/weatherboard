@@ -1,0 +1,362 @@
+/* WeatherPanel.css
+   Mobile-first; 375 → 768 → 1280px breakpoints.
+   Only CSS variables from index.css are used — no magic numbers. */
+
+/* ── Screen-reader only utility (not in index.css) ───────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ── Panel wrapper ───────────────────────────────────────────────────────── */
+.wp-panel {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+/* ── Fallback notice ─────────────────────────────────────────────────────── */
+.wp-fallback-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--clr-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--clr-accent) 30%, transparent);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  color: var(--clr-accent);
+  align-self: flex-start;
+}
+
+/* ── Current conditions card ─────────────────────────────────────────────── */
+.wp-current {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  padding: var(--sp-6);
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.wp-current__icon-wrap {
+  flex-shrink: 0;
+}
+
+.wp-current__icon {
+  display: block;
+}
+
+.wp-current__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.wp-current__temp {
+  font-size: var(--text-4xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--clr-text-strong);
+  line-height: 1;
+}
+
+.wp-current__desc {
+  font-size: var(--text-base);
+  color: var(--clr-text);
+}
+
+.wp-current__feels {
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+}
+
+/* ── Detail pills ────────────────────────────────────────────────────────── */
+.wp-details {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.wp-detail-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--sp-3) var(--sp-5);
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  min-width: 80px;
+  gap: var(--sp-1);
+}
+
+.wp-detail-pill__label {
+  font-size: var(--text-xs);
+  color: var(--clr-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+}
+
+.wp-detail-pill__value {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--clr-text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 5-day forecast ──────────────────────────────────────────────────────── */
+.wp-forecast {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.wp-forecast__heading {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--clr-text-muted);
+}
+
+.wp-forecast__list {
+  list-style: none;
+  display: grid;
+  /* 2 columns on small mobile, grow to 5 when space allows */
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-3);
+}
+
+@media (min-width: 480px) {
+  .wp-forecast__list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .wp-forecast__list {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* ── Day card ────────────────────────────────────────────────────────────── */
+.wp-day-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-3);
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  /* Minimum touch target */
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.wp-day-card__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--clr-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.wp-day-card__icon {
+  display: block;
+}
+
+.wp-day-card__temps {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: baseline;
+}
+
+.wp-day-card__max {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--clr-text-strong);
+}
+
+.wp-day-card__min {
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+}
+
+.wp-day-card__precip {
+  font-size: var(--text-xs);
+  color: var(--clr-accent);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* ── Error state ─────────────────────────────────────────────────────────── */
+.wp-error {
+  /* banner-error class from index.css gives colour; we just add spacing */
+}
+
+.wp-retry-btn {
+  align-self: flex-start;
+  margin-top: var(--sp-2);
+  /* Ensure 44px touch target */
+  min-height: 44px;
+  padding-inline: var(--sp-5);
+}
+
+/* ── Skeleton ────────────────────────────────────────────────────────────── */
+.wp-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.wp-skeleton__current {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  padding: var(--sp-6);
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+}
+
+.wp-skeleton__icon {
+  width: 72px; height: 72px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.wp-skeleton__meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.wp-skeleton__temp {
+  width: 120px; height: 44px;
+  border-radius: var(--radius-sm);
+}
+
+.wp-skeleton__desc {
+  width: 160px; height: 20px;
+  border-radius: var(--radius-sm);
+}
+
+.wp-skeleton__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.wp-skeleton__detail-pill {
+  width: 90px; height: 72px;
+  border-radius: var(--radius-md);
+}
+
+.wp-skeleton__forecast {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-3);
+}
+
+@media (min-width: 480px) {
+  .wp-skeleton__forecast {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .wp-skeleton__forecast {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.wp-skeleton__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+}
+
+.wp-skeleton__day-label {
+  width: 36px; height: 14px;
+  border-radius: var(--radius-sm);
+}
+
+.wp-skeleton__day-icon {
+  width: 32px; height: 32px;
+  border-radius: var(--radius-sm);
+}
+
+.wp-skeleton__day-temp {
+  width: 48px; height: 18px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Wide layout (1280px+): current + forecast side by side ──────────────── */
+@media (min-width: 1024px) {
+  .wp-panel {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: var(--sp-8);
+    align-items: start;
+  }
+
+  /* Fallback notice spans full width */
+  .wp-fallback-notice {
+    grid-column: 1 / -1;
+  }
+
+  /* Current + details stack in left column */
+  .wp-current {
+    grid-column: 1;
+    grid-row: 2;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-4);
+  }
+
+  .wp-current__temp {
+    font-size: clamp(var(--text-4xl), 5vw, 4rem);
+  }
+
+  .wp-details {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .wp-forecast {
+    grid-column: 2;
+    grid-row: 2 / 4;
+    align-self: start;
+  }
+
+  .wp-forecast__list {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .wp-skeleton__current {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

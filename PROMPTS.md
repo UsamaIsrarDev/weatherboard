@@ -49,3 +49,48 @@ Constraints:
 - Do NOT touch vite.config.ts or any PWA code.
 - Do NOT create files beyond the ones listed above.
 - Keep the code minimal and readable. At the end, list what you assumed.
+
+===========================================================================================================
+
+Build the weather data layer and display, using the existing src/api/getWeather.ts, src/api/openMeteo.ts,
+src/types/weather.ts, the shared AppError type, safeFetch, and the CSS variables in src/index.css.
+First read those files; reuse and fix them rather than rewriting from scratch.
+
+Implement:
+
+1. src/api/getWeather.ts: replace the stub with the real calls. getWeather(lat, lon, { signal }) calls
+   OpenWeatherMap /data/2.5/weather and /data/2.5/forecast (free endpoints only, never One Call 3.0),
+   units=metric, using safeFetch and passing the signal. Remove the console.debug stub and the
+   `void [...]` hacks.
+2. Fallback to Open-Meteo whenever OpenWeatherMap fails with kind rate_limited, invalid_key, server,
+   timeout or bad_response (not 'aborted', and not when the user is offline). Currently it only falls
+   back on the current-weather call; it must also cover the forecast call. Open-Meteo must return the
+   exact same shape, and the result must say which source was used.
+3. Timezones: OWM returns a timezone offset in seconds (city.timezone on the forecast, timezone on the
+   current weather) and Open-Meteo supports timezone=auto. Include the city's UTC offset in the result
+   and group the 3-hour OWM slots into daily summaries (min/max temp, dominant condition,
+   precipitation) using the CITY's local time, not the browser's.
+4. Normalise conditions into one internal enum (clear, clouds, rain, drizzle, thunderstorm, snow, mist,
+   etc.) so both sources render identically. Keep temperatures in Celsius and wind in m/s internally;
+   do conversions only in the display layer (a °C/°F toggle may be added later).
+5. Icons: do NOT load remote images (they would break offline mode). Use inline SVG or emoji mapped from
+   the condition enum, with a day/night variant for the current conditions.
+6. src/hooks/useWeather.ts: useWeather(city) with AbortController for stale requests, status
+   (idle/loading/success/error), data, error, and retry. Ignore 'aborted' errors.
+7. src/components/WeatherPanel.tsx: current conditions (temperature, humidity, wind speed, icon,
+   description), a 5-day forecast, a loading skeleton, and an error state showing the AppError message,
+   retryHint, and a Retry button. Show a small note when data came from the Open-Meteo fallback.
+8. Wire it up in App.tsx: when a city is selected from CitySearch, fetch and show its weather.
+   Responsive at 375px, 768px and 1280px, no horizontal scroll, touch targets at least 44px.
+9. Daily grouping edge case: the 40 OWM slots start from "now", so grouping by the city's local date
+   can produce 6 groups, where the first and last are partial days. Show exactly 5 daily cards starting
+   with today (label the first "Today"; its min/max only covers the remaining slots). Drop a partial
+   6th day, and never show a day with fewer than 3 slots as a full day. For the dominant condition,
+   prefer daytime slots (06:00-18:00 city-local) when available.
+
+Constraints:
+
+- Do NOT modify src/lib/safeFetch.ts, src/types/errors.ts, or vite.config.ts. No PWA code.
+- Do NOT add persistence, favourites or notifications yet.
+- Only create the new files listed above.
+- Keep the code minimal and readable. At the end, list what you assumed.

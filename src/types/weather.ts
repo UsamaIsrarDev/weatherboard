@@ -14,33 +14,64 @@ export interface City {
   coordinates: Coordinates;
 }
 
+// ─── Condition enum ───────────────────────────────────────────────────────────
+
+/**
+ * Normalised weather condition — both OWM and Open-Meteo map into this enum.
+ * The display layer uses this to pick icons and labels; raw API codes never
+ * reach the UI.
+ */
+export type WeatherCondition =
+  | 'clear'
+  | 'clouds'
+  | 'rain'
+  | 'drizzle'
+  | 'thunderstorm'
+  | 'snow'
+  | 'mist'
+  | 'unknown';
+
 // ─── Current weather ──────────────────────────────────────────────────────────
 
 export interface CurrentWeather {
-  timestamp: number;      // Unix seconds (UTC)
+  timestamp: number;        // Unix seconds (UTC)
   tempC: number;
   feelsLikeC: number;
-  humidity: number;       // 0-100
+  humidity: number;         // 0-100
   windSpeedMs: number;
-  description: string;   // e.g. "light rain"
-  iconCode: string;       // OWM icon code, e.g. "10d"
+  condition: WeatherCondition;
+  description: string;      // e.g. "light rain"
+  /** true when the observation is in daytime at the city's location */
+  isDay: boolean;
   source: 'owm' | 'open-meteo';
 }
 
 // ─── Forecast ─────────────────────────────────────────────────────────────────
 
-/** One 3-hour forecast slot (OWM free tier) or 1-hour slot (Open-Meteo). */
+/** One 3-hour forecast slot (OWM) or 1-hour slot (Open-Meteo), before grouping. */
 export interface ForecastSlot {
-  timestamp: number;      // Unix seconds (UTC)
+  timestamp: number;        // Unix seconds (UTC)
   tempC: number;
+  condition: WeatherCondition;
   description: string;
-  iconCode: string;       // OWM code or synthetic code from Open-Meteo WMO
-  precipMm: number;       // precipitation in mm
+  precipMm: number;
   source: 'owm' | 'open-meteo';
 }
 
+/** Aggregated daily summary produced from raw slots. */
+export interface DayForecast {
+  /** Local date string in YYYY-MM-DD (city-local time). */
+  date: string;
+  label: string;            // "Today", "Mon", "Tue", …
+  minTempC: number;
+  maxTempC: number;
+  condition: WeatherCondition;
+  description: string;
+  precipMm: number;         // sum for the day
+}
+
 export interface Forecast {
-  slots: ForecastSlot[];
+  days: DayForecast[];
   source: 'owm' | 'open-meteo';
 }
 
@@ -49,5 +80,7 @@ export interface WeatherBundle {
   city: City;
   current: CurrentWeather;
   forecast: Forecast;
-  fetchedAt: number;      // Date.now() — used for cache freshness checks
+  /** City's UTC offset in seconds (e.g. +19800 for IST). */
+  utcOffsetSeconds: number;
+  fetchedAt: number;        // Date.now()
 }
