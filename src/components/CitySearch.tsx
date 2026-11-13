@@ -9,13 +9,7 @@
  *   Enter                — confirm active or first option
  *   Escape               — close listbox, return focus to input
  */
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useCitySearch } from "../hooks/useCitySearch";
 import type { City } from "../types";
 import "./CitySearch.css";
@@ -37,12 +31,17 @@ interface Props {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function CitySearch({ onSelect }: Props) {
+  // What the input shows.
   const [inputValue, setInputValue] = useState("");
+  // What we actually search for. Only the user's typing changes this, never a
+  // selection. Otherwise picking "Karachi" would put "Karachi, Pakistan" in the
+  // input and trigger a second search that finds nothing.
+  const [searchQuery, setSearchQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [validationMsg, setValidationMsg] = useState("");
 
-  const { results, status, error, retry } = useCitySearch(inputValue);
+  const { results, status, error, retry } = useCitySearch(searchQuery);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -75,6 +74,7 @@ export function CitySearch({ onSelect }: Props) {
 
   function handleInput(value: string) {
     setInputValue(value);
+    setSearchQuery(value);
     setValidationMsg(""); // clear blur validation while typing
   }
 
@@ -98,6 +98,7 @@ export function CitySearch({ onSelect }: Props) {
 
   function commitSelection(city: City) {
     setInputValue(`${city.name}, ${city.country}`);
+    setSearchQuery(""); // stop searching: the user has chosen
     setIsOpen(false);
     setActiveIndex(-1);
     setValidationMsg("");
@@ -143,8 +144,7 @@ export function CitySearch({ onSelect }: Props) {
   // ─── Render ─────────────────────────────────────────────────────────────────
 
   const showList = isOpen && (results.length > 0 || status === "error");
-  const activedescendant =
-    activeIndex >= 0 ? optionId(activeIndex) : undefined;
+  const activedescendant = activeIndex >= 0 ? optionId(activeIndex) : undefined;
 
   return (
     <div className="cs-root">

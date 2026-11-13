@@ -1,18 +1,28 @@
-import { useState } from 'react';
-import { CitySearch } from './components/CitySearch';
-import type { SelectedCity } from './components/CitySearch';
-import { WeatherPanel } from './components/WeatherPanel';
-import { useWeather } from './hooks/useWeather';
-import type { CityCoords } from './hooks/useWeather';
-import './App.css';
+import { useMemo, useState } from "react";
+import { CitySearch } from "./components/CitySearch";
+import type { SelectedCity } from "./components/CitySearch";
+import { WeatherPanel } from "./components/WeatherPanel";
+import { useWeather } from "./hooks/useWeather";
+import type { CityCoords } from "./hooks/useWeather";
+import "./App.css";
 
 function App() {
   const [selectedCity, setSelectedCity] = useState<SelectedCity | null>(null);
 
-  // Convert SelectedCity → CityCoords (stable reference only changes on new city)
-  const cityCoords: CityCoords | null = selectedCity
-    ? { name: selectedCity.name, lat: selectedCity.lat, lon: selectedCity.lon }
-    : null;
+  // Memoised so the object identity only changes when a new city is selected.
+  // A fresh object on every render would make useWeather's effect re-run on
+  // every render and cause an endless fetch/abort loop.
+  const cityCoords = useMemo<CityCoords | null>(
+    () =>
+      selectedCity
+        ? {
+            name: selectedCity.name,
+            lat: selectedCity.lat,
+            lon: selectedCity.lon,
+          }
+        : null,
+    [selectedCity],
+  );
 
   const { status, data, error, retry } = useWeather(cityCoords);
 

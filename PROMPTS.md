@@ -94,3 +94,9 @@ Constraints:
 - Do NOT add persistence, favourites or notifications yet.
 - Only create the new files listed above.
 - Keep the code minimal and readable. At the end, list what you assumed.
+
+===========================================================================================================
+
+Agent ne 3 extra files banayi (forecastUtils.ts, WeatherPanel.css, weatherIcons.tsx). Design theek tha, isliye maine rakh li.
+Agent ne Open-Meteo ke city-local time ko browser timezone mein parse kiya, jis se doosre shehar ke forecast mein din aur ghante galat aate. Maine UTC parse aur offset subtraction se theek kiya (Tokyo ke slot par browser timezone badal kar verify kiya).
+Agent ne Open-Meteo mein aaj ke guzre hue ghante bhi shamil kiye. Maine unhe filter kiya.
