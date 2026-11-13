@@ -100,3 +100,8 @@ Constraints:
 Agent ne 3 extra files banayi (forecastUtils.ts, WeatherPanel.css, weatherIcons.tsx). Design theek tha, isliye maine rakh li.
 Agent ne Open-Meteo ke city-local time ko browser timezone mein parse kiya, jis se doosre shehar ke forecast mein din aur ghante galat aate. Maine UTC parse aur offset subtraction se theek kiya (Tokyo ke slot par browser timezone badal kar verify kiya).
 Agent ne Open-Meteo mein aaj ke guzre hue ghante bhi shamil kiye. Maine unhe filter kiya.
+
+===========================================================================================================
+
+Agent ne App.tsx mein har render par naya cityCoords object banaya, jis se useWeather ka effect infinite fetch/abort loop mein chala gaya (agent ke comment mein “stable reference” likha tha, jo galat tha). Maine useMemo se theek kiya.
+Agent ne selection ke baad input ki value par dobara search chalne diya, jis se “No cities found” ka phantom error aaya. Maine search aur display ki state alag ki.
