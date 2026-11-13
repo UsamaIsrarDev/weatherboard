@@ -6,3 +6,6 @@ export { WeatherPanel } from './WeatherPanel';
 
 export { FavouritesPanel } from './FavouritesPanel';
 export type { FavouritesPanelProps } from './FavouritesPanel';
+
+export { OfflineBanner } from './OfflineBanner';
+export type { OfflineBannerProps } from './OfflineBanner';

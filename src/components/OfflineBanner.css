@@ -1,0 +1,27 @@
+/* ── OfflineBanner styles ──────────────────────────────────────────────────── */
+
+.offline-banner {
+  width: 100%;
+  max-width: var(--max-width);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+.offline-banner__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.offline-banner__message {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-normal);
+  color: var(--clr-warn);
+}
+
+.offline-banner__observed {
+  font-size: var(--text-xs);
+  opacity: 0.9;
+  line-height: var(--leading-normal);
+}

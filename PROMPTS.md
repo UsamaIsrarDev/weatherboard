@@ -153,3 +153,59 @@ Constraints:
 - Only create the files listed above; otherwise only edit App.tsx, App.css and the index.ts re-exports.
 - No PWA, offline or notification code yet.
 - Keep the code minimal and readable. At the end, list what you assumed.
+
+Claude Sonnet 4.6 quota Antigravity pe khatam ho gaya, Prompt 4 ke liye ... model use kiya
+
+===========================================================================================================
+
+Make WeatherBoard a real installable, offline-capable PWA. First read vite.config.ts, index.html,
+src/App.tsx, src/hooks/useWeather.ts, src/hooks/useFavourites.ts and src/lib/safeStorage.ts, and follow
+their patterns. The icons already exist in public/: pwa-192x192.png, pwa-512x512.png,
+pwa-maskable-512x512.png, apple-touch-icon.png and favicon.svg. Do not create or modify them.
+
+Implement:
+
+1. vite.config.ts (keep vite-plugin-pwa with the generateSW strategy and registerType 'autoUpdate'):
+   - Manifest: name "WeatherBoard", short_name "WeatherBoard", description, id "/", start_url "/",
+     scope "/", display "standalone", theme_color "#3b82f6", background_color "#f5f7fa",
+     and icons: pwa-192x192.png (192x192, purpose "any"), pwa-512x512.png (512x512, purpose "any"),
+     pwa-maskable-512x512.png (512x512, purpose "maskable"). Never use purpose "any maskable" on one
+     entry. Remove the old favicon.svg entry from the icons list.
+   - includeAssets: favicon.svg, apple-touch-icon.png.
+   - workbox: precache the app shell (js, css, html, svg, png, ico), cleanupOutdatedCaches: true,
+     navigateFallback "/index.html".
+   - workbox.runtimeCaching: ONE rule for the weather APIs, matching
+     https://api.openweathermap.org/data/2.5/(weather|forecast) and https://api.open-meteo.com/v1/forecast,
+     handler NetworkFirst, cacheName "weather-api", networkTimeoutSeconds 5, expiration
+     { maxEntries: 4, maxAgeSeconds: 7 days }, cacheableResponse statuses [200].
+     Do NOT cache GeoDB / rapidapi.com requests.
+2. index.html: title "WeatherBoard", a meta description, meta theme-color "#3b82f6",
+   <link rel="apple-touch-icon" href="/apple-touch-icon.png">. Keep lang="en" and the viewport tag.
+3. src/hooks/useOnlineStatus.ts: useOnlineStatus() built on useSyncExternalStore, listening to the
+   window 'online' and 'offline' events, snapshot navigator.onLine, server snapshot true.
+4. src/hooks/useLastCity.ts: remember the last viewed city in localStorage via safeStorage
+   (key "weatherboard:lastCity"). Validate on load like useFavourites does: try/catch around JSON.parse,
+   name and country must be strings, lat and lon must be finite numbers, otherwise ignore it.
+   Export { lastCity, saveLastCity }. Keep function identities stable with useCallback.
+5. App.tsx:
+   - Initialise selectedCity lazily from the saved last city, and save every newly selected city
+     (from search or from the favourites panel). Keep the existing useMemo for cityCoords intact.
+   - When the browser goes back online and the weather status is 'error', call retry() once.
+     No effect loops, no stale closures, and satisfy react-hooks/exhaustive-deps.
+   - Render the offline banner at the top of the page.
+6. src/components/OfflineBanner.tsx and OfflineBanner.css: when offline, show a banner (role="status",
+   aria-live="polite", visible but calm, matching the existing design tokens):
+   "You're offline. Showing the last saved weather for {city}." If no city is selected: "You're offline.
+   Searching for new cities needs a connection." When weather data is on screen, also show when that
+   data was observed, in the CITY's local time (use utcOffsetSeconds, not the browser timezone).
+   No horizontal scroll at 375px; the banner must not cover the search field.
+
+Constraints:
+
+- Do NOT modify anything in src/api, src/lib/safeFetch.ts or src/types/errors.ts.
+- No notification or push code yet, and no new dependencies.
+- Only create the files listed above; otherwise only edit vite.config.ts, index.html, App.tsx, App.css
+  and the index.ts re-exports.
+- After editing, run `npm run build` and confirm that dist/manifest.webmanifest lists all three icons
+  and that dist/sw.js contains the weather-api runtime route.
+- Keep the code minimal and readable. At the end, list what you assumed.

@@ -8,21 +8,60 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // manifest will be fleshed out when UI work begins
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'WeatherBoard',
         short_name: 'WeatherBoard',
         description: 'A calm, minimal weather dashboard',
+        id: '/',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
         theme_color: '#3b82f6',
         background_color: '#f5f7fa',
-        display: 'standalone',
         icons: [
-          { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+          {
+            src: '/pwa-192x192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/pwa-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/pwa-maskable-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
         ],
       },
       workbox: {
-        // Cache API responses for offline support (configure per-route later)
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        cleanupOutdatedCaches: true,
+        navigateFallback: '/index.html',
+        runtimeCaching: [
+          {
+            urlPattern:
+              /^https:\/\/(?:api\.openweathermap\.org\/data\/2\.5\/(?:weather|forecast)|api\.open-meteo\.com\/v1\/forecast)/i,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'weather-api',
+              networkTimeoutSeconds: 5,
+              expiration: {
+                maxEntries: 4,
+                maxAgeSeconds: 7 * 24 * 60 * 60, // 7 days
+              },
+              cacheableResponse: {
+                statuses: [200],
+              },
+            },
+          },
+        ],
       },
     }),
   ],

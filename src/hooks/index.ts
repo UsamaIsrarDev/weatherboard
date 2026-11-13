@@ -7,3 +7,6 @@ export type { WeatherState, WeatherStatus, WeatherData, CityCoords } from './use
 
 export { useFavourites, MAX_FAVOURITES } from './useFavourites';
 export type { Favourite, AddResult, AddFavouriteInput, UseFavouritesReturn } from './useFavourites';
+
+export { useOnlineStatus } from './useOnlineStatus';
+export { useLastCity, parseAndValidateLastCity } from './useLastCity';

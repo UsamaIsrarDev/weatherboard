@@ -1,15 +1,24 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CitySearch } from "./components/CitySearch";
 import type { SelectedCity } from "./components/CitySearch";
 import { WeatherPanel } from "./components/WeatherPanel";
 import { FavouritesPanel } from "./components/FavouritesPanel";
+import { OfflineBanner } from "./components/OfflineBanner";
 import { useWeather } from "./hooks/useWeather";
 import type { CityCoords } from "./hooks/useWeather";
 import { useFavourites } from "./hooks/useFavourites";
+import { useOnlineStatus } from "./hooks/useOnlineStatus";
+import { useLastCity } from "./hooks/useLastCity";
 import "./App.css";
 
 function App() {
-  const [selectedCity, setSelectedCity] = useState<SelectedCity | null>(null);
+  const isOnline = useOnlineStatus();
+  const { lastCity, saveLastCity } = useLastCity();
+
+  // Initialise selectedCity lazily from the saved last city
+  const [selectedCity, setSelectedCity] = useState<SelectedCity | null>(
+    () => lastCity,
+  );
   const [limitMessage, setLimitMessage] = useState<string | null>(null);
 
   const { favourites, add, remove, isFavourite, persistent } = useFavourites();
@@ -31,8 +40,21 @@ function App() {
 
   const { status, data, error, retry } = useWeather(cityCoords);
 
+  // When the browser goes back online and the weather status is 'error', call retry() once.
+  const wasOnlineRef = useRef(isOnline);
+
+  useEffect(() => {
+    const wasOffline = !wasOnlineRef.current;
+    wasOnlineRef.current = isOnline;
+
+    if (isOnline && wasOffline && status === "error") {
+      retry();
+    }
+  }, [isOnline, status, retry]);
+
   function handleSelect(city: SelectedCity) {
     setSelectedCity(city);
+    saveLastCity(city);
     setLimitMessage(null);
   }
 
@@ -63,6 +85,17 @@ function App() {
 
   return (
     <main className="app-shell">
+      <OfflineBanner
+        isOffline={!isOnline}
+        cityName={selectedCity?.name}
+        observedTimestamp={
+          status === "success" && data ? data.current.timestamp : null
+        }
+        utcOffsetSeconds={
+          status === "success" && data ? data.utcOffsetSeconds : null
+        }
+      />
+
       <header className="app-header">
         <h1 className="app-title">WeatherBoard</h1>
         <p className="app-subtitle">Search for a city to see the weather.</p>
