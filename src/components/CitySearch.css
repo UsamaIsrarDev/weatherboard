@@ -1,0 +1,149 @@
+/* CitySearch component styles — uses design tokens from src/index.css */
+
+/* ── Root container ──────────────────────────────────────────────────────────── */
+.cs-root {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+}
+
+/* ── Input wrapper (holds the spinner absolutely) ────────────────────────────── */
+.cs-input-wrap {
+  position: relative;
+}
+
+.cs-input {
+  /* Override search input browser chrome */
+  -webkit-appearance: none;
+  appearance: none;
+  /* 44 px min touch target */
+  min-height: 44px;
+  padding-block: 0;
+  padding-inline: var(--sp-3) var(--sp-8); /* right room for spinner */
+  font-size: var(--text-base);
+  line-height: 44px;
+}
+
+/* Hide the native "×" clear button on Chrome/Safari — we let the user clear manually */
+.cs-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* ── Loading spinner ─────────────────────────────────────────────────────────── */
+@keyframes cs-spin {
+  to { transform: rotate(360deg); }
+}
+
+.cs-spinner {
+  position: absolute;
+  inset-block: 0;
+  right: var(--sp-3);
+  margin: auto;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--clr-border);
+  border-top-color: var(--clr-accent);
+  border-radius: 50%;
+  animation: cs-spin 0.7s linear infinite;
+  pointer-events: none;
+}
+
+/* ── Validation message (shown on blur with empty field) ─────────────────────── */
+.cs-validation {
+  margin-top: var(--sp-1);
+  font-size: var(--text-sm);
+  color: var(--clr-error);
+  /* Don't let it push layout around — small and inline */
+}
+
+/* ── Listbox ─────────────────────────────────────────────────────────────────── */
+.cs-listbox {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + var(--sp-1));
+  z-index: 100;
+
+  list-style: none;
+  margin: 0;
+  padding: var(--sp-1) 0;
+
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+
+  /* Prevent the list from growing taller than the viewport */
+  max-height: 60dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ── Individual option ───────────────────────────────────────────────────────── */
+.cs-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* 44px min touch target */
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-4);
+  cursor: pointer;
+  border-radius: 0;
+  transition: background-color var(--duration-fast) var(--ease-out);
+  justify-content: center;
+}
+
+.cs-option:hover,
+.cs-option--active {
+  background-color: var(--clr-accent-soft);
+}
+
+.cs-option__name {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--clr-text-strong);
+  line-height: var(--leading-tight);
+}
+
+.cs-option__meta {
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  line-height: var(--leading-tight);
+}
+
+/* ── Error state inside listbox ──────────────────────────────────────────────── */
+.cs-listbox__status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+}
+
+.cs-listbox__error {
+  color: var(--clr-error);
+}
+
+.cs-error-message {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.cs-error-hint {
+  font-size: var(--text-xs);
+  color: var(--clr-text-muted);
+}
+
+.cs-retry-btn {
+  align-self: flex-start;
+  min-height: 36px;
+  margin-top: var(--sp-1);
+  font-size: var(--text-sm);
+  color: var(--clr-text-strong);
+}
+
+/* ── No-results note ─────────────────────────────────────────────────────────── */
+.cs-no-results {
+  margin-top: var(--sp-1);
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  padding-inline: var(--sp-1);
+}

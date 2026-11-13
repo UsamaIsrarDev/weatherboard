@@ -1,4 +1,3 @@
-// src/components/index.ts — placeholder barrel; components live here as added
-// e.g.: export { SearchBar } from './SearchBar/SearchBar';
-//       export { WeatherCard } from './WeatherCard/WeatherCard';
-export {};
+// src/components/index.ts
+export { CitySearch } from "./CitySearch";
+export type { SelectedCity } from "./CitySearch";
