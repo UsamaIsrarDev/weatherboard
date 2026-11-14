@@ -10,3 +10,6 @@ export type { Favourite, AddResult, AddFavouriteInput, UseFavouritesReturn } fro
 
 export { useOnlineStatus } from './useOnlineStatus';
 export { useLastCity, parseAndValidateLastCity } from './useLastCity';
+
+export { useReminder } from './useReminder';
+export type { ReminderSupport, ReminderPermission, UseReminderReturn } from './useReminder';

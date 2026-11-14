@@ -41,6 +41,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        importScripts: ['sw-reminder.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',

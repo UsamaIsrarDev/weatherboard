@@ -209,3 +209,91 @@ Constraints:
 - After editing, run `npm run build` and confirm that dist/manifest.webmanifest lists all three icons
   and that dist/sw.js contains the weather-api runtime route.
 - Keep the code minimal and readable. At the end, list what you assumed.
+
+===========================================================================================================
+
+Add a daily morning weather reminder (Requirement 06), client-side only. First read vite.config.ts,
+src/App.tsx, src/hooks/useFavourites.ts, src/lib/safeStorage.ts, src/components/FavouritesPanel.tsx and
+src/index.css, and follow their patterns.
+
+Design decisions (follow these exactly):
+
+- Keep vite-plugin-pwa with generateSW. Add the custom service worker logic as a plain JS file
+  public/sw-reminder.js, loaded with workbox.importScripts: ['sw-reminder.js'] in vite.config.ts. That
+  is the ONLY change allowed in vite.config.ts.
+- A service worker cannot read localStorage. Share the reminder settings with it through the Cache API:
+  the page writes a JSON Response under the key "/\_\_reminder-settings" in a cache named
+  "weatherboard-settings" (never touched by workbox), and the service worker reads it from there.
+- The reminder time is the USER's local time (HH:MM, from an <input type="time">).
+- The service worker fetches weather from Open-Meteo (no API key; never OpenWeatherMap, because a
+  public/ file cannot read import.meta.env). Use latitude/longitude, current + daily temperature
+  max/min, timezone=auto.
+
+Implement:
+
+1. public/sw-reminder.js:
+   - 'periodicsync' event, tag 'weatherboard-daily': read settings from the cache; if reminders are
+     enabled, the current local time is at or after the reminder time, and today's date (user local,
+     YYYY-MM-DD) is not the stored lastShownDate, then fetch Open-Meteo for the saved city and call
+     self.registration.showNotification with title "Weather in {city}" and a body like
+     "30°C, few clouds. High 32°, low 24°." Use tag `weatherboard-daily-${YYYY-MM-DD}` so duplicates
+     replace each other. Save lastShownDate back into the cache. Wrap everything in try/catch: if the
+     fetch fails, still show "Check today's weather in {city}". Never throw.
+   - 'notificationclick': close the notification, focus an existing app window if there is one,
+     otherwise clients.openWindow('/').
+   - Use event.waitUntil correctly. No external imports.
+2. src/lib/reminderSettings.ts:
+   - Type ReminderSettings = { enabled: boolean; time: string /_ "HH:MM" _/; city: { name, country, lat,
+     lon } | null; lastShownDate: string | null }.
+   - parseAndValidate(raw: string | null): validated like useLastCity (try/catch around JSON.parse, time
+     must match /^([01]\d|2[0-3]):[0-5]\d$/, lat/lon finite). Return defaults on any problem.
+   - load()/save() through safeStorage under "weatherboard:reminder", and mirrorToServiceWorker(settings)
+     that writes the same JSON into the Cache API as described above (guard with 'caches' in window,
+     try/catch, never throw).
+   - isDue(now: Date, settings): boolean using the user's local time and lastShownDate.
+3. src/hooks/useReminder.ts: useReminder(currentCity):
+   - Expose { support, permission, settings, enable, disable, saveSettings, sendTest, error } where
+     support is { notifications, serviceWorker, periodicSync } booleans and permission is
+     'default' | 'granted' | 'denied' | 'unsupported'.
+   - enable(): calls Notification.requestPermission() ONLY when invoked by the caller (the UI shows the
+     explanation first). On 'granted', set enabled, store settings, mirror to the service worker, and
+     try registration.periodicSync.register('weatherboard-daily', { minInterval: 60 _ 60 _ 1000 }) when
+     available (try/catch; Chrome decides the real interval). On 'denied' or an exception, set a clear
+     error and leave the rest of the app untouched.
+   - disable(): set enabled false, mirror, unregister periodic sync if available.
+   - sendTest(): navigator.serviceWorker.ready then registration.showNotification with title
+     "WeatherBoard test" and a body that names the chosen city. Must work with the tab open.
+   - In-page scheduler while the app is open: a setInterval every 30 seconds that checks isDue() and,
+     when due, fetches Open-Meteo for the saved city, shows the notification through the service
+     worker registration, and updates lastShownDate (persist and mirror). Clear the interval on
+     cleanup, keep callback identities stable with useCallback, and do not create new objects on every
+     render. It must satisfy react-hooks/exhaustive-deps and must not cause render loops.
+4. src/components/ReminderPanel.tsx and ReminderPanel.css, placed in a <details> section titled
+   "Daily reminder" under the favourites panel:
+   - If notifications or service workers are unsupported: show "Reminders are not supported in this
+     browser." and nothing else.
+   - If permission is 'denied': show "Notifications are blocked for this site. You can allow them in your
+     browser's site settings; the rest of the app keeps working." No enable button.
+   - If not enabled: show an explanation card BEFORE any browser prompt: "Get a weather summary every
+     morning. WeatherBoard needs notification permission to show it. We only ask after you press
+     Continue, and you can turn it off any time." with a Continue button that calls enable(), and a
+     Not now button.
+   - If enabled: a time input (validate on blur: empty or invalid shows "Pick a reminder time", inline,
+     role="alert"), the reminder city (current selected city, with a "Use {current city}" button when it
+     differs), a Save button, a "Send test notification" button, and a Turn off button.
+   - Honest delivery note under the controls: if periodicSync is supported, "Reminders can arrive even
+     when the app is closed (Chrome/Edge, installed app). The exact time is chosen by the browser and
+     may be delayed." Otherwise "Reminders only appear while WeatherBoard is open in this browser."
+   - Touch targets at least 44x44px, no horizontal scroll at 375px, visible focus styles, labels on all
+     inputs, and use the existing design tokens.
+5. App.tsx: render the ReminderPanel under the FavouritesPanel and pass the currently selected city. Keep
+   the existing useMemo for cityCoords intact.
+
+Constraints:
+
+- Do NOT modify src/api, src/lib/safeFetch.ts or src/types/errors.ts. No new dependencies.
+- Only create the files listed above; otherwise only edit vite.config.ts (importScripts only), App.tsx,
+  App.css and the index.ts re-exports.
+- After editing, run `npm run build` and confirm that dist/sw.js contains the importScripts call for
+  sw-reminder.js and that dist/sw-reminder.js exists.
+- Keep the code minimal and readable. At the end, list what you assumed.

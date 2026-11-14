@@ -1,0 +1,134 @@
+.reminder-panel {
+  width: 100%;
+}
+
+.reminder-panel__summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--text-lg);
+  color: var(--clr-text-strong);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  user-select: none;
+}
+
+.reminder-panel__summary:focus-visible {
+  outline: 2px solid var(--clr-accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.reminder-panel__content {
+  margin-top: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.reminder-panel__unsupported,
+.reminder-panel__blocked,
+.reminder-panel__msg {
+  font-size: var(--text-sm);
+  color: var(--clr-text);
+  line-height: var(--leading-normal);
+}
+
+.reminder-panel__blocked {
+  color: var(--clr-error);
+}
+
+.reminder-panel__explain-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  background: var(--clr-surface-alt);
+  padding: var(--sp-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--clr-border);
+}
+
+.reminder-panel__explain-text {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--clr-text);
+}
+
+.reminder-panel__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.reminder-panel__btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.reminder-panel__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.reminder-panel__label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--clr-text-strong);
+}
+
+.reminder-panel__time-input {
+  max-width: 180px;
+  min-height: 44px;
+}
+
+.reminder-panel__error {
+  font-size: var(--text-xs);
+  color: var(--clr-error);
+  font-weight: 500;
+}
+
+.reminder-panel__city-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.reminder-panel__city-info {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+  color: var(--clr-text);
+}
+
+.reminder-panel__city-label {
+  color: var(--clr-text-muted);
+}
+
+.reminder-panel__city-name {
+  color: var(--clr-text-strong);
+}
+
+.reminder-panel__use-city-btn {
+  align-self: flex-start;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.reminder-panel__saved-msg {
+  font-size: var(--text-xs);
+  color: var(--clr-success);
+  font-weight: 500;
+}
+
+.reminder-panel__note {
+  font-size: var(--text-xs);
+  color: var(--clr-text-muted);
+  line-height: var(--leading-normal);
+  border-top: 1px solid var(--clr-border);
+  padding-top: var(--sp-3);
+  margin-top: var(--sp-1);
+}

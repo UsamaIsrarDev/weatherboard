@@ -4,6 +4,7 @@ import type { SelectedCity } from "./components/CitySearch";
 import { WeatherPanel } from "./components/WeatherPanel";
 import { FavouritesPanel } from "./components/FavouritesPanel";
 import { OfflineBanner } from "./components/OfflineBanner";
+import { ReminderPanel } from "./components/ReminderPanel";
 import { useWeather } from "./hooks/useWeather";
 import type { CityCoords } from "./hooks/useWeather";
 import { useFavourites } from "./hooks/useFavourites";
@@ -110,13 +111,14 @@ function App() {
           selectedCity ? " app-main-layout--with-weather" : ""
         }`}
       >
-        <aside className="app-sidebar" aria-label="Favourites">
+        <aside className="app-sidebar" aria-label="Favourites and reminders">
           <FavouritesPanel
             favourites={favourites}
             onSelect={handleSelect}
             onRemove={handleRemove}
             persistent={persistent}
           />
+          <ReminderPanel currentCity={selectedCity} />
         </aside>
 
         {selectedCity && (
