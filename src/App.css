@@ -50,7 +50,9 @@
 }
 
 @media (min-width: 1024px) {
-  .app-main-layout--with-weather {
+  /* Doubled class beats .container's max-width regardless of CSS order */
+  .app-main-layout.app-main-layout--with-weather {
+    max-width: var(--max-width-wide);
     display: grid;
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
     align-items: start;

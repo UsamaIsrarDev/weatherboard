@@ -1,3 +1,20 @@
+# PROMPTS.md
+
+## IDE and tools
+
+- **Agentic IDE (primary tool):** Google Antigravity (agent chat, Agent Manager view).
+- **Models inside Antigravity:** Claude Sonnet 4.6 (Thinking) for prompts 1 to 3. The Claude quota ran out at the start of prompt 4, so I switched model: <<< TODO: write the model you used for prompts 4, 5 and 6 >>>
+- **Other AI assistance (disclosure):** I also used Claude in a normal chat window for planning, code review and debugging. It reviewed each build the agent produced, found the bugs listed below, wrote the replacement versions of the files marked "(fixed with Claude chat)", and generated the PWA icon files. Every one of those changes was applied and tested by me, and the reasoning is in my notes under each prompt.
+
+Prompts are listed in the order I gave them, copied verbatim. Under each one I note what the agent got wrong and what I did about it.
+
+---
+
+## Prompt 1: Architecture and scaffold
+
+**Prompt**
+
+```text
 I'm building "WeatherBoard", a client-only React + TypeScript + Vite PWA weather dashboard.
 The Vite project is already created in this folder; vite-plugin-pwa is installed.
 
@@ -14,9 +31,19 @@ Do NOT build any features yet. Only set up the architecture:
 5. Read keys from import.meta.env (VITE_OWM_API_KEY, VITE_RAPIDAPI_KEY).
 
 Keep it minimal and readable. Explain your folder and typing decisions briefly at the end.
+```
 
-===================================================================================================
+**What the agent got wrong / what I changed**
 
+- The agent also wired the PWA plugin into `vite.config.ts` even though I had asked for architecture only, and it did not install `vite-plugin-pwa`, so the build broke. I installed the package and treated the config as something to redo properly later (prompt 5).
+- `safeFetch` turned every thrown `AbortError` into a "network error" and every 5xx into the generic "An unexpected error occurred", which my own requirements forbid. Stale-request cancellation would have flashed false errors. I added separate `aborted`, `timeout`, `offline`, `server` and `bad_response` errors and a request timeout (fixed with Claude chat).
+- A code comment claimed the GeoDB free tier allows 10 requests per second. The pricing page shows 1 request per second and 1,000 per day. I corrected it and designed the search around that limit (debounce, cache, abort).
+
+## Prompt 2: City search with live autocomplete
+
+**Prompt**
+
+```text
 Using the existing architecture in this project (src/api, src/types, the shared AppError type, and the CSS
 variables in src/index.css), build the city search with live autocomplete (GeoDB Cities via RapidAPI).
 
@@ -49,9 +76,18 @@ Constraints:
 - Do NOT touch vite.config.ts or any PWA code.
 - Do NOT create files beyond the ones listed above.
 - Keep the code minimal and readable. At the end, list what you assumed.
+```
 
-===========================================================================================================
+**What the agent got wrong / what I changed**
 
+- Worked on the first run. The error UI showed a specific message, hint and Retry button, which I verified by forcing a 403 with a missing GeoDB subscription.
+- After selecting a city, the input value changed to "Karachi, Pakistan" and the hook searched for that text, producing a phantom "No cities found" error. I split the state into `inputValue` (what is displayed) and `searchQuery` (what is searched), so a selection no longer triggers a search (fixed with Claude chat).
+
+## Prompt 3: Weather data layer and display
+
+**Prompt**
+
+```text
 Build the weather data layer and display, using the existing src/api/getWeather.ts, src/api/openMeteo.ts,
 src/types/weather.ts, the shared AppError type, safeFetch, and the CSS variables in src/index.css.
 First read those files; reuse and fix them rather than rewriting from scratch.
@@ -94,20 +130,20 @@ Constraints:
 - Do NOT add persistence, favourites or notifications yet.
 - Only create the new files listed above.
 - Keep the code minimal and readable. At the end, list what you assumed.
+```
 
-===========================================================================================================
+**What the agent got wrong / what I changed**
 
-Agent ne 3 extra files banayi (forecastUtils.ts, WeatherPanel.css, weatherIcons.tsx). Design theek tha, isliye maine rakh li.
-Agent ne Open-Meteo ke city-local time ko browser timezone mein parse kiya, jis se doosre shehar ke forecast mein din aur ghante galat aate. Maine UTC parse aur offset subtraction se theek kiya (Tokyo ke slot par browser timezone badal kar verify kiya).
-Agent ne Open-Meteo mein aaj ke guzre hue ghante bhi shamil kiye. Maine unhe filter kiya.
+- The agent created three files I had not listed (`forecastUtils.ts`, `WeatherPanel.css`, `weatherIcons.tsx`). The split was sensible, so I kept them.
+- Open-Meteo returns city-local time strings without an offset. The agent parsed them with `new Date(str)`, which uses the browser's timezone, then added the city offset again. Forecast days and hours were wrong for any city outside the viewer's timezone. I parse them as UTC and subtract the city offset, The fix was checked by running the same input under three different browser timezones (fixed with Claude chat).
+- Open-Meteo's hourly data started at midnight, so "Today" included hours that had already passed. I filter to the current hour onwards, matching the OpenWeatherMap behaviour.
+- `App.tsx` created a new `cityCoords` object on every render (the comment claimed it was stable). `useWeather`'s effect depended on it, causing an endless fetch/abort loop and a permanent loading skeleton. I wrapped it in `useMemo` (fixed with Claude chat).
 
-===========================================================================================================
+## Prompt 4: Favourites (max 5)
 
-Agent ne App.tsx mein har render par naya cityCoords object banaya, jis se useWeather ka effect infinite fetch/abort loop mein chala gaya (agent ke comment mein “stable reference” likha tha, jo galat tha). Maine useMemo se theek kiya.
-Agent ne selection ke baad input ki value par dobara search chalne diya, jis se “No cities found” ka phantom error aaya. Maine search aur display ki state alag ki.
+**Prompt**
 
-===========================================================================================================
-
+```text
 Add the Favourites feature (max 5 cities) using the existing architecture. First read src/App.tsx,
 src/components/CitySearch.tsx, src/hooks/useWeather.ts and src/index.css, and follow their patterns.
 
@@ -153,11 +189,19 @@ Constraints:
 - Only create the files listed above; otherwise only edit App.tsx, App.css and the index.ts re-exports.
 - No PWA, offline or notification code yet.
 - Keep the code minimal and readable. At the end, list what you assumed.
+```
 
-Claude Sonnet 4.6 quota Antigravity pe khatam ho gaya, Prompt 4 ke liye ... model use kiya
+**What the agent got wrong / what I changed**
 
-===========================================================================================================
+- The agent followed the file and dependency constraints this time, including keeping the `useMemo` I had fixed.
+- Claude chat reviewed the validation logic and tested it with corrupted storage values (invalid JSON, wrong types, more than 5 items, duplicates) and with a `localStorage` that throws on access or when the quota is full. None of them crashed the app. I then tested the feature in the browser: save, refresh, confirm-to-remove with Escape and Remove, the 5-city limit, and the 375 px layout.
+- Known polish left: focus is not restored after removing a favourite, because the button that opened the confirm dialog is removed from the DOM.
 
+## Prompt 5: Installable PWA and offline mode
+
+**Prompt**
+
+```text
 Make WeatherBoard a real installable, offline-capable PWA. First read vite.config.ts, index.html,
 src/App.tsx, src/hooks/useWeather.ts, src/hooks/useFavourites.ts and src/lib/safeStorage.ts, and follow
 their patterns. The icons already exist in public/: pwa-192x192.png, pwa-512x512.png,
@@ -209,9 +253,19 @@ Constraints:
 - After editing, run `npm run build` and confirm that dist/manifest.webmanifest lists all three icons
   and that dist/sw.js contains the weather-api runtime route.
 - Keep the code minimal and readable. At the end, list what you assumed.
+```
 
-===========================================================================================================
+**What the agent got wrong / what I changed**
 
+- The agent followed the constraints and the generated manifest and service worker matched the spec (three icons, `NetworkFirst` runtime cache for the weather APIs only, never GeoDB).
+- The offline banner always said "Showing the last saved weather for {city}", even when nothing was cached and the panel showed an error. I changed it to claim saved weather only when weather is actually on screen (fixed with Claude chat).
+- I tested offline mode in a production build. The weather request must go through the service worker at least once before it is cached, so the first visit needs one reload.
+
+## Prompt 6: Daily weather reminder
+
+**Prompt**
+
+```text
 Add a daily morning weather reminder (Requirement 06), client-side only. First read vite.config.ts,
 src/App.tsx, src/hooks/useFavourites.ts, src/lib/safeStorage.ts, src/components/FavouritesPanel.tsx and
 src/index.css, and follow their patterns.
@@ -297,3 +351,10 @@ Constraints:
 - After editing, run `npm run build` and confirm that dist/sw.js contains the importScripts call for
   sw-reminder.js and that dist/sw-reminder.js exists.
 - Keep the code minimal and readable. At the end, list what you assumed.
+```
+
+**What the agent got wrong / what I changed**
+
+- The agent followed the constraints and only added `importScripts` to `vite.config.ts`. The service worker logic was tested in a mocked environment (via Claude chat) for six scenarios (after the time, before the time, already shown today, disabled, failed fetch, no settings). I then tested the notifications myself in the browser: the permission explainer, the test notification, a scheduled notification two minutes ahead, and a blocked-permission state.
+- Bug: enabling reminders in the afternoon (default time 08:00) fired a notification within 30 seconds, and opening the app at any time after the reminder time fired it too. A "morning reminder" must start from the next occurrence. I made enable and time changes schedule from the next occurrence and limited the in-page scheduler to a 15-minute window after the chosen time (fixed with Claude chat).
+- Design decision, documented in the README: with no backend there is no guaranteed delivery while the app is closed. I used Periodic Background Sync (Chromium, installed app, browser-chosen timing) plus an in-page scheduler, and the UI says honestly which of the two applies.
