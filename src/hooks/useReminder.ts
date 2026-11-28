@@ -1,5 +1,5 @@
 /**
- * useReminder — hook managing daily weather reminder lifecycle,
+ * useReminder - hook managing daily weather reminder lifecycle,
  * notification permissions, periodic sync registration, and in-page scheduler.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

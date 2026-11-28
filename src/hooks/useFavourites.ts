@@ -1,5 +1,5 @@
 /**
- * useFavourites — manages favourite cities with localStorage persistence,
+ * useFavourites - manages favourite cities with localStorage persistence,
  * multi-tab synchronization, and validation.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";

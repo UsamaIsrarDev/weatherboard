@@ -14,7 +14,7 @@ export interface City {
   coordinates: Coordinates;
 }
 
-// ─── Condition enum ───────────────────────────────────────────────────────────
+// Condition enum
 
 /**
  * Normalised weather condition — both OWM and Open-Meteo map into this enum.
@@ -31,7 +31,7 @@ export type WeatherCondition =
   | 'mist'
   | 'unknown';
 
-// ─── Current weather ──────────────────────────────────────────────────────────
+// Current weather
 
 export interface CurrentWeather {
   timestamp: number;        // Unix seconds (UTC)
@@ -46,7 +46,7 @@ export interface CurrentWeather {
   source: 'owm' | 'open-meteo';
 }
 
-// ─── Forecast ─────────────────────────────────────────────────────────────────
+// Forecast
 
 /** One 3-hour forecast slot (OWM) or 1-hour slot (Open-Meteo), before grouping. */
 export interface ForecastSlot {

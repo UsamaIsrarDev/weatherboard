@@ -1,5 +1,5 @@
 /**
- * WeatherPanel — displays current conditions + 5-day forecast.
+ * WeatherPanel - displays current conditions + 5-day forecast.
  *
  * States:
  *  loading  → shimmer skeleton
@@ -11,7 +11,7 @@ import type { AppError } from '../types';
 import { WeatherIcon, conditionLabel } from './weatherIcons';
 import './WeatherPanel.css';
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+// Helpers
 
 function round1(n: number): string {
   return n.toFixed(1);
@@ -32,7 +32,7 @@ function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-// ─── Loading skeleton ─────────────────────────────────────────────────────────
+// Loading skeleton
 
 function WeatherSkeleton() {
   return (
@@ -62,7 +62,7 @@ function WeatherSkeleton() {
   );
 }
 
-// ─── Error state ──────────────────────────────────────────────────────────────
+// Error state
 
 interface ErrorViewProps {
   error: AppError;
@@ -85,7 +85,7 @@ function ErrorView({ error, onRetry }: ErrorViewProps) {
   );
 }
 
-// ─── Main component ───────────────────────────────────────────────────────────
+// Main component
 
 interface Props {
   status: 'idle' | 'loading' | 'success' | 'error';
@@ -105,7 +105,7 @@ export function WeatherPanel({ status, data, error, cityName, onRetry }: Props) 
 
   return (
     <article className="wp-panel" aria-label={`Weather for ${cityName}`}>
-      {/* ── Fallback notice ─────────────────────────────────────────────── */}
+      {/* Fallback notice */}
       {source === 'open-meteo' && (
         <p className="wp-fallback-notice">
           <span aria-hidden="true">ℹ</span>{' '}
@@ -113,7 +113,7 @@ export function WeatherPanel({ status, data, error, cityName, onRetry }: Props) 
         </p>
       )}
 
-      {/* ── Current conditions ───────────────────────────────────────────── */}
+      {/* Current conditions */}
       <section className="wp-current" aria-label="Current conditions">
         <div className="wp-current__icon-wrap">
           <WeatherIcon
@@ -132,7 +132,7 @@ export function WeatherPanel({ status, data, error, cityName, onRetry }: Props) 
         </div>
       </section>
 
-      {/* ── Detail pills ─────────────────────────────────────────────────── */}
+      {/* Detail pills */}
       <ul className="wp-details" aria-label="Weather details">
         <li className="wp-detail-pill">
           <span className="wp-detail-pill__label">Humidity</span>
@@ -144,7 +144,7 @@ export function WeatherPanel({ status, data, error, cityName, onRetry }: Props) 
         </li>
       </ul>
 
-      {/* ── 5-day forecast ───────────────────────────────────────────────── */}
+      {/* 5-day forecast */}
       {days.length > 0 && (
         <section className="wp-forecast" aria-label="5-day forecast">
           <h2 className="wp-forecast__heading">5-day forecast</h2>

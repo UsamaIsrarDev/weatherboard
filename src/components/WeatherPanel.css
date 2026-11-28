@@ -2,7 +2,7 @@
    Mobile-first; 375 → 768 → 1280px breakpoints.
    Only CSS variables from index.css are used — no magic numbers. */
 
-/* ── Screen-reader only utility (not in index.css) ───────────────────────── */
+/* Screen-reader only utility (not in index.css) */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -15,7 +15,7 @@
   border-width: 0;
 }
 
-/* ── Panel wrapper ───────────────────────────────────────────────────────── */
+/* Panel wrapper */
 .wp-panel {
   width: 100%;
   display: flex;
@@ -23,7 +23,7 @@
   gap: var(--sp-6);
 }
 
-/* ── Fallback notice ─────────────────────────────────────────────────────── */
+/* Fallback notice */
 .wp-fallback-notice {
   display: inline-flex;
   align-items: center;
@@ -37,7 +37,7 @@
   align-self: flex-start;
 }
 
-/* ── Current conditions card ─────────────────────────────────────────────── */
+/* Current conditions card */
 .wp-current {
   display: flex;
   align-items: center;
@@ -82,7 +82,7 @@
   color: var(--clr-text-muted);
 }
 
-/* ── Detail pills ────────────────────────────────────────────────────────── */
+/* Detail pills */
 .wp-details {
   list-style: none;
   display: flex;
@@ -118,7 +118,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ── 5-day forecast ──────────────────────────────────────────────────────── */
+/* 5-day forecast */
 .wp-forecast {
   display: flex;
   flex-direction: column;
@@ -153,7 +153,7 @@
   }
 }
 
-/* ── Day card ────────────────────────────────────────────────────────────── */
+/* Day card */
 .wp-day-card {
   display: flex;
   flex-direction: column;
@@ -206,7 +206,7 @@
   gap: 2px;
 }
 
-/* ── Error state ─────────────────────────────────────────────────────────── */
+/* Error state */
 .wp-error {
   /* banner-error class from index.css gives colour; we just add spacing */
 }
@@ -219,7 +219,7 @@
   padding-inline: var(--sp-5);
 }
 
-/* ── Skeleton ────────────────────────────────────────────────────────────── */
+/* Skeleton */
 .wp-skeleton {
   display: flex;
   flex-direction: column;
@@ -321,7 +321,7 @@
   border-radius: var(--radius-sm);
 }
 
-/* ── Wide layout (1024px+) ───────────────────────────────────────────────────
+/* Wide layout (1024px+)
    The weather area already sits next to the favourites sidebar (see App.css),
    so it keeps the same stacked layout: current card, detail pills, then the
    forecast row at full width. A nested current|forecast grid left only ~250px

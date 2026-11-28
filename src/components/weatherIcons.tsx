@@ -9,7 +9,7 @@
  */
 import type { WeatherCondition } from '../types';
 
-// ─── Individual SVG icons ──────────────────────────────────────────────────
+// Individual SVG icons
 
 interface IconProps { size?: number; className?: string }
 
@@ -150,7 +150,7 @@ export function IconMist({ size = 48, className }: IconProps) {
   );
 }
 
-// ─── Condition → component lookup ─────────────────────────────────────────────
+// Condition → component lookup
 
 export interface WeatherIconProps {
   condition: WeatherCondition;

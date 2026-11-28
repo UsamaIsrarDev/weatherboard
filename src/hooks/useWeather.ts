@@ -1,5 +1,5 @@
 /**
- * useWeather — fetches weather for a city coordinate pair.
+ * useWeather - fetches weather for a city coordinate pair.
  *
  * Behaviour contract:
  *  - Each new city selection cancels the previous in-flight request via
@@ -12,7 +12,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getWeather } from '../api/getWeather';
 import type { AppError, CurrentWeather, DayForecast } from '../types';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// Types
 
 export type WeatherStatus = 'idle' | 'loading' | 'success' | 'error';
 
@@ -36,7 +36,7 @@ export interface CityCoords {
   lon: number;
 }
 
-// ─── Hook ─────────────────────────────────────────────────────────────────────
+// Hook
 
 export function useWeather(city: CityCoords | null): WeatherState {
   const [status, setStatus] = useState<WeatherStatus>('idle');

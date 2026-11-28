@@ -20,7 +20,7 @@ import { groupSlotsToDays } from "./forecastUtils";
 
 const BASE_URL = "https://api.open-meteo.com/v1/forecast";
 
-// ─── Raw response shape ───────────────────────────────────────────────────────
+// Raw response shape
 
 interface OpenMeteoResponse {
   utc_offset_seconds: number;
@@ -41,7 +41,7 @@ interface OpenMeteoResponse {
   };
 }
 
-// ─── Public API ───────────────────────────────────────────────────────────────
+// Public API
 
 export interface OpenMeteoResult {
   current?: CurrentWeather;
@@ -123,7 +123,7 @@ export async function fetchOpenMeteo(
   };
 }
 
-// ─── Mappers ──────────────────────────────────────────────────────────────────
+// Mappers
 
 function toCurrent(
   raw: OpenMeteoResponse,
@@ -159,7 +159,7 @@ function buildHourlySlots(
   }));
 }
 
-// ─── WMO code helpers ─────────────────────────────────────────────────────────
+// WMO code helpers
 
 export function wmoToCondition(code: number): WeatherCondition {
   if (code === 0 || code === 1) return "clear";

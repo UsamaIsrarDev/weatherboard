@@ -1,9 +1,9 @@
-/* ─────────────────────────────────────────────────────────────────────────────
+/* 
    WeatherBoard Design System
    Mobile-first · calm dashboard aesthetic · no UI library
-   ───────────────────────────────────────────────────────────────────────────── */
+*/
 
-/* ── Reset ──────────────────────────────────────────────────────────────────── */
+/* Reset */
 *,
 *::before,
 *::after {
@@ -12,7 +12,7 @@
   padding: 0;
 }
 
-/* ── Design tokens ───────────────────────────────────────────────────────────── */
+/* Design tokens */
 :root {
   /* Palette — light mode */
   --clr-bg: #f5f7fa;
@@ -86,7 +86,7 @@
   --sidebar-width: 280px;
 }
 
-/* ── Dark mode ───────────────────────────────────────────────────────────────── */
+/* Dark mode */
 @media (prefers-color-scheme: dark) {
   :root {
     --clr-bg: #0f1117;
@@ -114,7 +114,7 @@
   }
 }
 
-/* ── Base ────────────────────────────────────────────────────────────────────── */
+/* Base */
 html {
   font-size: 16px;
   color-scheme: light dark;
@@ -138,7 +138,7 @@ body {
   flex-direction: column;
 }
 
-/* ── Typography helpers ──────────────────────────────────────────────────────── */
+/* Typography helpers */
 h1,
 h2,
 h3,
@@ -174,7 +174,7 @@ a:hover {
   text-decoration: underline;
 }
 
-/* ── Layout utilities ────────────────────────────────────────────────────────── */
+/* Layout utilities */
 .container {
   width: 100%;
   max-width: var(--max-width);
@@ -188,7 +188,7 @@ a:hover {
   }
 }
 
-/* ── Card ────────────────────────────────────────────────────────────────────── */
+/* Card */
 .card {
   background: var(--clr-surface);
   border: 1px solid var(--clr-border);
@@ -202,7 +202,7 @@ a:hover {
   box-shadow: var(--shadow-md);
 }
 
-/* ── Buttons ─────────────────────────────────────────────────────────────────── */
+/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -242,7 +242,7 @@ a:hover {
   background: var(--clr-surface-alt);
 }
 
-/* ── Input ───────────────────────────────────────────────────────────────────── */
+/* Input */
 .input {
   width: 100%;
   padding: var(--sp-2) var(--sp-3);
@@ -265,7 +265,7 @@ a:hover {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--clr-accent) 20%, transparent);
 }
 
-/* ── Badge ───────────────────────────────────────────────────────────────────── */
+/* Badge */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -278,7 +278,7 @@ a:hover {
   border: 1px solid var(--clr-border);
 }
 
-/* ── Error / status banners ──────────────────────────────────────────────────── */
+/* Error / status banners */
 .banner {
   display: flex;
   flex-direction: column;
@@ -307,7 +307,7 @@ a:hover {
   opacity: 0.85;
 }
 
-/* ── Skeleton loader ─────────────────────────────────────────────────────────── */
+/* Skeleton loader */
 @keyframes shimmer {
   from {
     background-position: -200% 0;
@@ -329,7 +329,7 @@ a:hover {
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
-/* ── Divider ─────────────────────────────────────────────────────────────────── */
+/* Divider */
 .divider {
   height: 1px;
   background: var(--clr-border);
@@ -337,8 +337,8 @@ a:hover {
   margin-block: var(--sp-4);
 }
 
-/* ── Responsive breakpoints reference (not utility classes, just docs)
+/* Responsive breakpoints reference (not utility classes, just docs)
      sm:  640px   — large phones / small tablets
      md:  768px   — tablets
      lg:  1024px  — desktops
-   ─────────────────────────────────────────────────────────────────────────── */
+*/

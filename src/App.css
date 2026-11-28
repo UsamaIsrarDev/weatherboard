@@ -9,7 +9,7 @@
   min-height: 100dvh;
 }
 
-/* ── Header ──────────────────────────────────────────────────────────────────── */
+/* Header */
 .app-header {
   text-align: center;
   margin-top: var(--sp-6);
@@ -27,14 +27,14 @@
   color: var(--clr-text-muted);
 }
 
-/* ── Search section ──────────────────────────────────────────────────────────── */
+/* Search section */
 .app-search {
   width: 100%;
   display: flex;
   justify-content: center;
 }
 
-/* ── Main Layout (Favourites + Weather) ──────────────────────────────────────── */
+/* Main Layout (Favourites + Weather) */
 .app-main-layout {
   width: 100%;
   display: flex;
@@ -60,7 +60,7 @@
   }
 }
 
-/* ── Weather section ──────────────────────────────────────────────────────── */
+/* Weather section */
 .app-weather {
   width: 100%;
   display: flex;

@@ -18,7 +18,7 @@ const rapidHeaders = {
   "x-rapidapi-host": RAPIDAPI_HOST,
 };
 
-// ─── Raw response shapes ──────────────────────────────────────────────────────
+// Raw response shapes
 
 interface GeoDbCity {
   id: number;
@@ -34,7 +34,7 @@ interface GeoDbResponse {
   data: GeoDbCity[];
 }
 
-// ─── Public API ───────────────────────────────────────────────────────────────
+// Public API
 
 export interface SearchOptions {
   signal?: AbortSignal;
@@ -70,7 +70,7 @@ export async function searchCities(
   return { cities: data.data.map(toCity) };
 }
 
-// ─── Mapper ───────────────────────────────────────────────────────────────────
+// Mapper
 
 function toCity(raw: GeoDbCity): City {
   return {

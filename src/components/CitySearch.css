@@ -1,13 +1,13 @@
 /* CitySearch component styles — uses design tokens from src/index.css */
 
-/* ── Root container ──────────────────────────────────────────────────────────── */
+/* Root container */
 .cs-root {
   position: relative;
   width: 100%;
   max-width: 480px;
 }
 
-/* ── Input wrapper (holds the spinner absolutely) ────────────────────────────── */
+/* Input wrapper (holds the spinner absolutely) */
 .cs-input-wrap {
   position: relative;
 }
@@ -29,7 +29,7 @@
   -webkit-appearance: none;
 }
 
-/* ── Loading spinner ─────────────────────────────────────────────────────────── */
+/* Loading spinner */
 @keyframes cs-spin {
   to { transform: rotate(360deg); }
 }
@@ -48,7 +48,7 @@
   pointer-events: none;
 }
 
-/* ── Validation message (shown on blur with empty field) ─────────────────────── */
+/* Validation message (shown on blur with empty field) */
 .cs-validation {
   margin-top: var(--sp-1);
   font-size: var(--text-sm);
@@ -56,7 +56,7 @@
   /* Don't let it push layout around — small and inline */
 }
 
-/* ── Listbox ─────────────────────────────────────────────────────────────────── */
+/* Listbox */
 .cs-listbox {
   position: absolute;
   inset-inline: 0;
@@ -78,7 +78,7 @@
   overscroll-behavior: contain;
 }
 
-/* ── Individual option ───────────────────────────────────────────────────────── */
+/* Individual option */
 .cs-option {
   display: flex;
   flex-direction: column;
@@ -110,7 +110,7 @@
   line-height: var(--leading-tight);
 }
 
-/* ── Error state inside listbox ──────────────────────────────────────────────── */
+/* Error state inside listbox */
 .cs-listbox__status {
   display: flex;
   flex-direction: column;
@@ -140,7 +140,7 @@
   color: var(--clr-text-strong);
 }
 
-/* ── No-results note ─────────────────────────────────────────────────────────── */
+/* No-results note */
 .cs-no-results {
   margin-top: var(--sp-1);
   font-size: var(--text-sm);

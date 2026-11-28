@@ -1,4 +1,4 @@
-/* ── FavouritesPanel styles ────────────────────────────────────────────────── */
+/* FavouritesPanel styles */
 
 .fav-panel {
   width: 100%;
@@ -142,7 +142,7 @@
   line-height: 1;
 }
 
-/* ── Modal Dialog ───────────────────────────────────────────────────────────── */
+/* Modal Dialog */
 
 .fav-dialog {
   position: fixed;

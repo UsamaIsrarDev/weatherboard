@@ -1,20 +1,20 @@
 /**
- * CitySearch — accessible combobox for city autocomplete.
+ * CitySearch - accessible combobox for city autocomplete.
  *
  * ARIA pattern: combobox → listbox → option
  * https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
  *
  * Keyboard:
- *   ArrowDown / ArrowUp  — move active option
- *   Enter                — confirm active or first option
- *   Escape               — close listbox, return focus to input
+ *   ArrowDown / ArrowUp  - move active option
+ *   Enter                - confirm active or first option
+ *   Escape               - close listbox, return focus to input
  */
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useCitySearch } from "../hooks/useCitySearch";
 import type { City } from "../types";
 import "./CitySearch.css";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// Types
 
 export interface SelectedCity {
   name: string;
@@ -28,7 +28,7 @@ interface Props {
   onSelect: (city: SelectedCity) => void;
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
+// Component
 
 export function CitySearch({ onSelect }: Props) {
   // What the input shows.
@@ -68,9 +68,9 @@ export function CitySearch({ onSelect }: Props) {
       `[id="${optionId(activeIndex)}"]`,
     );
     el?.scrollIntoView({ block: "nearest" });
-  }, [activeIndex]); // optionId is stable — omitting it is intentional
+  }, [activeIndex]); // optionId is stable - omitting it is intentional
 
-  // ─── Handlers ───────────────────────────────────────────────────────────────
+  // Handlers
 
   function handleInput(value: string) {
     setInputValue(value);
@@ -141,7 +141,7 @@ export function CitySearch({ onSelect }: Props) {
     }
   }
 
-  // ─── Render ─────────────────────────────────────────────────────────────────
+  // Render
 
   const showList = isOpen && (results.length > 0 || status === "error");
   const activedescendant = activeIndex >= 0 ? optionId(activeIndex) : undefined;
@@ -170,7 +170,7 @@ export function CitySearch({ onSelect }: Props) {
           onFocus={handleFocus}
         />
 
-        {/* Loading spinner — visually inside the input */}
+        {/* Loading spinner - visually inside the input */}
         {status === "loading" && (
           <span className="cs-spinner" aria-hidden="true" />
         )}
@@ -219,7 +219,7 @@ export function CitySearch({ onSelect }: Props) {
                 className={`cs-option${i === activeIndex ? " cs-option--active" : ""}`}
                 role="option"
                 aria-selected={i === activeIndex}
-                // mousedown fires before blur — keeps the input focused
+                // mousedown fires before blur - keeps the input focused
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => commitSelection(city)}
               >
@@ -233,7 +233,7 @@ export function CitySearch({ onSelect }: Props) {
         </ul>
       )}
 
-      {/* No-results inline note (not inside listbox — no selectable options) */}
+      {/* No-results inline note (not inside listbox - no selectable options) */}
       {isOpen && status === "success" && results.length === 0 && (
         <p className="cs-no-results" role="status">
           No cities found. Try a different spelling or nearby city.

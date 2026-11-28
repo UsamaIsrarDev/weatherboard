@@ -1,5 +1,5 @@
 /**
- * Weather data via OpenWeatherMap — free-tier endpoints only.
+ * Weather data via OpenWeatherMap free-tier endpoints only.
  *
  * Current weather:    GET /data/2.5/weather
  * 5-day/3h forecast:  GET /data/2.5/forecast
@@ -25,7 +25,7 @@ import { groupSlotsToDays } from "./forecastUtils";
 const OWM_KEY = import.meta.env.VITE_OWM_API_KEY as string;
 const OWM_BASE = "https://api.openweathermap.org/data/2.5";
 
-// ─── Raw OWM response shapes ──────────────────────────────────────────────────
+// Raw OWM response shapes
 
 interface OWMWeatherEntry {
   id: number;
@@ -73,7 +73,7 @@ interface OWMForecastResponse {
   };
 }
 
-// ─── Public result type ───────────────────────────────────────────────────────
+// Public result type
 
 export interface GetWeatherResult {
   current?: CurrentWeather;
@@ -85,7 +85,7 @@ export interface GetWeatherResult {
   error?: AppError;
 }
 
-// ─── Fallback decision ────────────────────────────────────────────────────────
+// Fallback decision
 
 const FALLBACK_KINDS = new Set<string>([
   "rate_limited",
@@ -99,7 +99,7 @@ function shouldFallback(err: AppError): boolean {
   return FALLBACK_KINDS.has(err.kind);
 }
 
-// ─── Main entry-point ─────────────────────────────────────────────────────────
+// Main entry-point
 
 /**
  * Primary entry-point for weather data.
@@ -191,7 +191,7 @@ export async function getWeather(
   };
 }
 
-// ─── Mappers ──────────────────────────────────────────────────────────────────
+// Mappers
 
 function toCurrentWeather(
   raw: OWMCurrentResponse,
@@ -239,7 +239,7 @@ function toForecastSlots(raw: OWMForecastResponse): ForecastSlot[] {
   });
 }
 
-// ─── OWM condition-code normalisation ────────────────────────────────────────
+// OWM condition-code normalisation
 // OWM weather IDs: https://openweathermap.org/weather-conditions
 
 export function owmCodeToCondition(id: number): WeatherCondition {

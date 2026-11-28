@@ -1,4 +1,4 @@
-// src/api/index.ts — single import point for all API calls
+// src/api/index.ts - single import point for all API calls
 export { searchCities } from './searchCities';
 export type { SearchCitiesResult, SearchOptions } from './searchCities';
 

@@ -1,5 +1,5 @@
 /**
- * useCitySearch — debounced city autocomplete with AbortController and
+ * useCitySearch - debounced city autocomplete with AbortController and
  * per-query in-memory cache.
  *
  * Behaviour contract:
@@ -14,7 +14,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { searchCities } from "../api/searchCities";
 import type { AppError, City } from "../types";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// Types
 
 export type SearchStatus = "idle" | "loading" | "success" | "error";
 
@@ -25,7 +25,7 @@ export interface CitySearchState {
   retry: () => void;
 }
 
-// ─── Cache ────────────────────────────────────────────────────────────────────
+// Cache
 
 // Module-level so it survives re-renders and even hot-reloads in dev.
 const cache = new Map<string, City[]>();
@@ -34,7 +34,7 @@ function cacheKey(query: string): string {
   return query.trim().toLowerCase();
 }
 
-// ─── Hook ─────────────────────────────────────────────────────────────────────
+// Hook
 
 const DEBOUNCE_MS = 200;
 const MIN_CHARS = 2;
