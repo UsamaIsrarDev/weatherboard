@@ -102,7 +102,7 @@ Decisions worth knowing about:
 - **GeoDB free plan limits**: 1 request per second and 1,000 per day, so heavy use can hit a rate limit. The app shows a specific message when it does.
 - **Offline needs one prior online visit** with the service worker active. Only about the last two cities are cached.
 - **Not tested** in Safari or on iOS, and notifications there have extra requirements.
-- **No automated tests.** Behaviour was verified manually in the browser, plus targeted checks of the storage validation, the forecast time handling and the service worker logic.
+- **Tests:** 105 unit tests (Vitest) and 14 end-to-end smoke tests (Playwright) cover the core logic and main flows. The service worker, installation and notifications are verified manually (see [docs/TESTING.md](./docs/TESTING.md)).
 - **Lint:** `npm run lint` currently reports a few React Hooks findings (such as `set-state-in-effect`) in older files. Type-checking and the build pass.
 - Optional extras (dark mode, °C/°F toggle, animated icons) are not implemented.
 - `npm install` prints audit warnings for development dependencies. They are not part of the deployed bundle.

@@ -1,14 +1,53 @@
 # Testing
 
-There are **no automated tests**. Behaviour is verified manually, plus ad-hoc checks of storage validation, forecast time handling and the service worker logic. `npm run build` (type-check + bundle) passes.
+WeatherBoard has two automated layers plus a manual checklist for what only a real browser or device can verify (installing, offline with a service worker, notifications).
 
-## Automated checks you can run
+| Layer | Tool | Count | What it covers |
+| --- | --- | --- | --- |
+| Unit | Vitest (Node, no DOM) | 105 | pure logic: forecast grouping, time conversion, validators, reminder scheduling, `safeFetch`, `safeStorage` |
+| End-to-end smoke | Playwright (Chromium) | 14 | search, weather, fallback, errors, favourites, last city, layout, offline banner, with all three APIs mocked |
+| Manual | checklist below | - | PWA install, service worker offline, notifications, real devices |
+
+## Commands
 
 ```bash
-npm run build            # tsc -b && vite build
-npm run lint             # currently reports findings, see KNOWN-ISSUES.md
-npm audit --omit=dev     # runtime dependencies
+npm test                 # unit tests (vitest run)
+npm run test:watch       # unit tests in watch mode
+npx playwright install chromium   # once, to download the browser
+npm run test:e2e         # starts the dev server and runs the smoke tests
+npm run build            # tsc -b also type-checks the test files
 ```
+
+Unit tests do not depend on the machine timezone. Check that yourself with, for example, `TZ=Pacific/Auckland npm test` and `TZ=America/Los_Angeles npm test`.
+
+## Unit tests (`src/**/*.test.ts`)
+
+| File | What it protects |
+| --- | --- |
+| `api/forecastUtils.test.ts` | exactly 5 days, "Today" label, grouping by the **city's** date (Tokyo, New York), min/max/precip, days with fewer than 3 slots dropped, daytime-preferred dominant condition |
+| `api/openMeteo.test.ts` | `cityLocalToUnix` (the wrong-timezone bug), WMO code mapping, full mapping of a mocked response (Today only covers remaining hours, `source: 'open-meteo'`) |
+| `lib/safeFetch.test.ts` | every HTTP status to error kind, bad JSON, network vs offline, caller abort vs timeout, message and retry hint always present |
+| `lib/safeStorage.test.ts` | storage that throws on access, throws on write (quota), or does not exist |
+| `hooks/useFavourites.test.ts` | validator: bad JSON, wrong types, duplicates, cap of 5, trimming |
+| `hooks/useLastCity.test.ts` | validator for the saved last city |
+| `lib/reminderSettings.test.ts` | validator (time regex, city, date), defaults are never mutated, `isDue` |
+| `hooks/useReminder.test.ts` | `scheduleFromNow` (the "fires immediately" bug), 15-minute fire window boundaries |
+
+To keep the tests independent of React, four small helpers were exported without any logic change: `cityLocalToUnix` (`api/openMeteo.ts`) and `hasPassedToday`, `isWithinFireWindow`, `scheduleFromNow` (`hooks/useReminder.ts`).
+
+## End-to-end smoke tests (`e2e/`)
+
+`e2e/mocks.ts` intercepts GeoDB, OpenWeatherMap and Open-Meteo, so no API keys or network are needed and the tests are deterministic. The dev server is used (no service worker).
+
+Scenarios: 2-character minimum and 5 forecast cards; no phantom "No cities found" after selecting; validation on blur; fallback to Open-Meteo on a 429; specific error with Retry when both weather sources fail; rejected GeoDB key; save, reload, cancel / Escape / confirm removal; refusal of a 6th favourite; corrupted `localStorage`; last city restored; no horizontal scroll at 375, 768 and 1280 px; offline banner.
+
+## Do the tests really catch bugs?
+
+Checked by temporarily re-introducing old bugs: browser-timezone parsing of Open-Meteo times, grouping by UTC date, a reminder that fires immediately, 4 forecast days instead of 5, and a favourites limit of 6. Each made the matching tests fail, and everything passed again after restoring the code.
+
+## Not covered by automated tests
+
+Service worker and offline mode with a real worker, installability, notifications and Periodic Background Sync, real devices and Safari / iOS, and the React hooks themselves (`useCitySearch`, `useWeather`) beyond what the e2e tests exercise. Use the manual checklist.
 
 ## Manual checklist (about 15 minutes)
 
@@ -49,7 +88,3 @@ Use `npm run build && npm run preview` for items marked (prod).
 
 **Layout**
 - [ ] 375, 768, 1280 px: no horizontal scroll; buttons at least 44 px.
-
-## Suggested automated tests (not written)
-
-Unit tests (Vitest) for: `groupSlotsToDays`, `cityLocalToUnix`, the three `parseAndValidate` functions, `isDue` / `scheduleFromNow` / fire window, and `safeFetch` error mapping. A Playwright smoke test with mocked API routes for search -> weather -> favourite.

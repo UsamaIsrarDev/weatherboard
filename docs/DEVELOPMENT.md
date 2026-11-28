@@ -26,6 +26,8 @@ VITE_RAPIDAPI_KEY=your RapidAPI key (subscribe to GeoDB Cities "Basic")
 | `npm run build` | `tsc -b` then `vite build` |
 | `npm run preview` | serve `dist/` on :4173; needed to test PWA, offline, reminders |
 | `npm run lint` | ESLint (flat config, `typescript-eslint`, `react-hooks`, `react-refresh`) |
+| `npm test` | unit tests (Vitest) |
+| `npm run test:e2e` | Playwright smoke tests; run `npx playwright install chromium` once first |
 
 Requirements: current Node LTS, npm. TypeScript is strict about unused locals/params and erasable syntax only (`erasableSyntaxOnly`), so no `enum`, no parameter properties.
 
@@ -40,6 +42,7 @@ Requirements: current Node LTS, npm. TypeScript is strict about unused locals/pa
 - Internal units: Celsius and m/s. Convert only when rendering.
 - Time: use the city's UTC offset, never the browser timezone, for anything about a city's day.
 - No UI library, no new runtime dependencies without a reason.
+- Add a unit test for any new pure logic (validators, time handling, error mapping) and an e2e scenario for any new user flow. See [TESTING.md](./TESTING.md).
 - Touch targets at least 44 px, visible focus styles, labels on inputs, colours from the CSS tokens.
 
 ## Pitfalls

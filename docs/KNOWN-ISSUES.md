@@ -11,6 +11,8 @@ Verified on 2026-11-28 with Node, `npm ci`, `npm run build`, `npm run lint`.
 | `npm audit --omit=dev` | 0 vulnerabilities |
 | `npm audit` (all) | 12 moderate, all in dev tooling (eslint / typescript-eslint chain), not in the deployed bundle |
 | `npm run lint` | **5 errors, 1 warning** (below) |
+| `npm test` | 105 unit tests pass (also under 4 different timezones) |
+| `npm run test:e2e` | 14 Playwright smoke tests pass |
 
 ## Lint findings
 
@@ -35,7 +37,7 @@ The README currently says "a few React Hooks findings"; the exact count is 6 pro
 6. `.env` contains live keys on the author's machine. They are git-ignored, but if the file was ever shared or uploaded, rotate both keys.
 7. README placeholders to fill before submission: the live Vercel URL, and the model used for prompts 4-6 in `PROMPTS.md`.
 8. Vite template leftovers: `src/assets/react.svg`, `vite.svg`, `hero.png`, `public/icons.svg` are not referenced anywhere in `src/`, `index.html` or `vite.config.ts` (safe to delete).
-9. Not tested on Safari / iOS. No automated tests.
+9. Not tested on Safari / iOS. Automated tests cover pure logic and the main user flows only (see [TESTING.md](./TESTING.md)); service worker, install and notifications are manual.
 
 ## Limitations by design
 
@@ -47,7 +49,7 @@ The README currently says "a few React Hooks findings"; the exact count is 6 pro
 ## Roadmap
 
 1. Fix the 6 lint problems and add lint to CI.
-2. Unit tests for the pure logic (grouping, time conversion, validators, `isDue`) and a Playwright smoke test.
+2. Add the unit and e2e tests to CI, and extend them to the hooks and the service worker logic.
 3. Small proxy (serverless function) to hold API keys; then real Web Push with VAPID for guaranteed reminders.
 4. Security headers via `vercel.json` (see [DEPLOYMENT.md](./DEPLOYMENT.md)).
 5. Optional: unit toggle (data is already stored in metric), manual dark-mode switch (the CSS already follows `prefers-color-scheme`), animated icons.

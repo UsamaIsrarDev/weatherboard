@@ -57,7 +57,7 @@ export interface OpenMeteoResult {
  * Instead: read the string as if it were UTC, then subtract the city's UTC
  * offset to get the true unix timestamp (seconds).
  */
-function cityLocalToUnix(localIso: string, utcOffsetSeconds: number): number {
+export function cityLocalToUnix(localIso: string, utcOffsetSeconds: number): number {
   return Math.floor(Date.parse(`${localIso}Z`) / 1000) - utcOffsetSeconds;
 }
 

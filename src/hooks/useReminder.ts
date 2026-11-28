@@ -67,12 +67,12 @@ function minutesOfDay(now: Date): number {
 }
 
 /** True when the reminder time has already passed today (user's local time). */
-function hasPassedToday(time: string, now: Date): boolean {
+export function hasPassedToday(time: string, now: Date): boolean {
   return TIME_RE.test(time) && minutesOfDay(now) >= toMinutes(time);
 }
 
 /** True during the grace window right after the reminder time. */
-function isWithinFireWindow(time: string, now: Date): boolean {
+export function isWithinFireWindow(time: string, now: Date): boolean {
   if (!TIME_RE.test(time)) return false;
   const diff = minutesOfDay(now) - toMinutes(time);
   return diff >= 0 && diff < FIRE_WINDOW_MINUTES;
@@ -83,7 +83,7 @@ function isWithinFireWindow(time: string, now: Date): boolean {
  * occurrence of that time, not "right now". If today's time already passed,
  * mark today as done so nothing fires until tomorrow.
  */
-function scheduleFromNow(
+export function scheduleFromNow(
   settings: ReminderSettings,
   now: Date = new Date(),
 ): ReminderSettings {

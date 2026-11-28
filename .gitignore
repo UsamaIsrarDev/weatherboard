@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 
 .env
+
+# Tests
+test-results
+playwright-report
+pw.local.config.ts
