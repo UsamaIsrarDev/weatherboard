@@ -18,6 +18,16 @@ A responsive, installable weather dashboard. Search any city, see current condit
 | 05  | PWA                           | Web manifest with 192 px, 512 px and maskable icons. Service worker precaches the app shell and caches the weather responses of the last viewed cities. The last city is restored on launch. An offline banner shows when the browser is offline.                                                                              |
 | 06  | Push notifications            | Daily reminder at a time the user picks. The app explains why before the browser permission prompt. Works while the app is open everywhere, and in the background where the browser supports Periodic Background Sync (see limitations). Clear fallback messages for unsupported and denied states.                            |
 | 07  | Responsive design             | Mobile-first layout designed for 375 px, 768 px and 1280 px, no horizontal scroll, touch targets of at least 44 px.                                                                                                                                                                                                            |
+## Install as an app
+
+WeatherBoard is a PWA, so it can be installed on phones, tablets and desktops. Use the production site (HTTPS), then:
+
+- **Desktop (Chrome / Edge):** click the install icon at the right end of the address bar, or menu → "Install WeatherBoard".
+- **Android (Chrome / Edge):** menu → "Install app" / "Add to Home screen".
+- **iPhone / iPad (Safari):** Share → "Add to Home Screen".
+- **Mac Safari:** File → "Add to Dock".
+
+Once installed it opens in its own window and works offline. Details: [docs/PWA-AND-OFFLINE.md](./docs/PWA-AND-OFFLINE.md).
 
 ## Tech stack
 

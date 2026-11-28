@@ -30,6 +30,22 @@ Icons (in `public/`): `pwa-192x192.png` (any), `pwa-512x512.png` (any), `pwa-mas
   - no city: "You're offline. Searching for new cities needs a connection."
 - Back online with a weather error on screen -> one automatic `retry()`.
 
+## Installing the app
+
+One manifest serves phones, tablets and desktops; there is no separate build per device. The app has no custom "Install" button, so installation uses each browser's own entry point.
+
+| Device / browser | How to install |
+| --- | --- |
+| Android (Chrome, Edge) | Menu -> "Install app" / "Add to Home screen" (the browser may also show a prompt) |
+| iPhone / iPad (Safari) | Share -> "Add to Home Screen" (uses `apple-touch-icon.png`); iOS shows no automatic prompt |
+| Windows / macOS / Linux (Chrome, Edge) | Install icon at the right end of the address bar, or menu -> "Install WeatherBoard" |
+| macOS Safari (Sonoma or newer) | File -> "Add to Dock" |
+| Firefox desktop | Installing PWAs is not supported; the site works as a normal website |
+
+Requirements: HTTPS (or `localhost`), the manifest with 192 px and 512 px icons, and a registered service worker. After installing, the app opens in its own window (`display: standalone`) and Periodic Background Sync for reminders becomes available in Chromium browsers.
+
+Only the manifest and build output were verified here; installation was not tested on real iOS or Android tablet hardware.
+
 ## Limitation: first visit
 
 The weather request of the very first visit happens before the service worker controls the page, so it is not cached. Offline mode therefore needs one prior online visit **plus one reload** with the service worker active.
