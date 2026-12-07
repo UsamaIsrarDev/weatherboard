@@ -36,7 +36,10 @@ export interface UseReminderReturn {
   error: string | null;
 }
 
-function getWeatherDesc(code: number): string {
+// NOTE: public/sw-reminder.js has its own copy of this function (a service
+// worker file in public/ cannot import from the bundle). reminderCodeText.test.ts
+// fails if the two copies ever disagree.
+export function getWeatherDesc(code: number): string {
   if (code === 0) return "clear sky";
   if (code === 1) return "mainly clear";
   if (code === 2) return "few clouds";
