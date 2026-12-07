@@ -47,10 +47,16 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
+        // Opening /api/... in the address bar must hit the function, not the app shell.
+        navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern:
-              /^https:\/\/(?:api\.openweathermap\.org\/data\/2\.5\/(?:weather|forecast)|api\.open-meteo\.com\/v1\/forecast)/i,
+            // Our own weather proxy (OpenWeatherMap) and Open-Meteo. City search
+            // (/api/cities) is deliberately not cached. This function is copied
+            // into the service worker, so it must not use anything outside itself.
+            urlPattern: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) =>
+              (sameOrigin && url.pathname === '/api/weather') ||
+              (url.origin === 'https://api.open-meteo.com' && url.pathname === '/v1/forecast'),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'weather-api',

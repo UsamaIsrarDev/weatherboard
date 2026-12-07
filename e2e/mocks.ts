@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test'
 
+// Open-Meteo is the only API the browser still calls cross-origin, so it needs CORS headers.
 const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': '*',
@@ -79,22 +80,40 @@ function meteo() {
   }
 }
 
-/** Mock the three external APIs. Nothing in a test touches the real network. */
+/**
+ * Mock the weather and geo APIs. Nothing in a test touches the real network.
+ *
+ * The app calls its own proxy (/api/cities, /api/weather) for GeoDB and
+ * OpenWeatherMap, so those two are mocked at the proxy URLs. The proxy replies
+ * with the upstream JSON unchanged, so the bodies below are the raw API shapes.
+ * Open-Meteo is still called directly by the browser.
+ *
+ * Any request to a third-party key-based host fails the test: the keys must
+ * never be sent from the browser again.
+ */
 export async function mockApis(page: Page, modes: ApiModes = {}) {
   const { geo = 'ok', owm = 'ok', meteo: meteoMode = 'ok' } = modes
 
-  await page.route('https://wft-geo-db.p.rapidapi.com/**', (route) =>
-    reply(route, geo, { data: CITIES }),
+  await page.route(
+    (url) => url.pathname === '/api/cities',
+    (route) => reply(route, geo, { data: CITIES }),
   )
-  await page.route('https://api.openweathermap.org/data/2.5/weather*', (route) =>
-    reply(route, owm, owmCurrent()),
+  await page.route(
+    (url) => url.pathname === '/api/weather' && url.searchParams.get('type') === 'current',
+    (route) => reply(route, owm, owmCurrent()),
   )
-  await page.route('https://api.openweathermap.org/data/2.5/forecast*', (route) =>
-    reply(route, owm, owmForecast()),
+  await page.route(
+    (url) => url.pathname === '/api/weather' && url.searchParams.get('type') === 'forecast',
+    (route) => reply(route, owm, owmForecast()),
   )
   await page.route('https://api.open-meteo.com/v1/forecast*', (route) =>
     reply(route, meteoMode, meteo()),
   )
+
+  // Guard: the browser must not talk to the key-based providers directly.
+  await page.route(/api\.openweathermap\.org|wft-geo-db\.p\.rapidapi\.com/, (route) => {
+    throw new Error(`Browser called a key-based API directly: ${route.request().url()}`)
+  })
 }
 
 /** Type in the search box and pick the first suggestion. */
