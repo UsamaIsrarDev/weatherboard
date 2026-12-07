@@ -74,7 +74,7 @@ export function invalidKeyError(service: string): AppError {
     kind: "invalid_key",
     message: `${service} rejected the API key or access.`,
     retryHint:
-      "Check VITE_OWM_API_KEY / VITE_RAPIDAPI_KEY in your .env file (and that you are subscribed to the GeoDB Basic plan), then restart the dev server.",
+      "This is a server configuration problem, not something you did. Try again later. If you run this app, check OWM_API_KEY / RAPIDAPI_KEY in the server environment (and the GeoDB Basic plan), then redeploy.",
   };
 }
 

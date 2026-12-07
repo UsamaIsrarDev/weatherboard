@@ -1,8 +1,11 @@
 /**
- * Weather data via OpenWeatherMap free-tier endpoints only.
+ * Weather data via OpenWeatherMap free-tier endpoints only, through our own proxy.
  *
- * Current weather:    GET /data/2.5/weather
- * 5-day/3h forecast:  GET /data/2.5/forecast
+ * The browser calls GET /api/weather (see api/weather.ts), which adds the
+ * OpenWeatherMap key on the server, so the key is never in the JS bundle.
+ *
+ * Current weather:    /api/weather?type=current   (OWM /data/2.5/weather)
+ * 5-day/3h forecast:  /api/weather?type=forecast  (OWM /data/2.5/forecast)
  *
  * Falls back to Open-Meteo automatically when OWM fails with:
  *   rate_limited | invalid_key | server | timeout | bad_response
@@ -22,8 +25,7 @@ import { safeFetch } from "../lib/safeFetch";
 import { fetchOpenMeteo } from "./openMeteo";
 import { groupSlotsToDays } from "./forecastUtils";
 
-const OWM_KEY = import.meta.env.VITE_OWM_API_KEY as string;
-const OWM_BASE = "https://api.openweathermap.org/data/2.5";
+const WEATHER_URL = "/api/weather";
 
 // Raw OWM response shapes
 
@@ -113,21 +115,20 @@ export async function getWeather(
 ): Promise<GetWeatherResult> {
   const { signal } = options;
 
-  const params = new URLSearchParams({
+  // Units and the API key are added by the proxy.
+  const coords = new URLSearchParams({
     lat: String(lat),
     lon: String(lon),
-    appid: OWM_KEY,
-    units: "metric",
   });
 
   const [currentResult, forecastResult] = await Promise.all([
     safeFetch<OWMCurrentResponse>(
-      `${OWM_BASE}/weather?${params}`,
+      `${WEATHER_URL}?type=current&${coords}`,
       { signal },
       "OpenWeatherMap",
     ),
     safeFetch<OWMForecastResponse>(
-      `${OWM_BASE}/forecast?${params}`,
+      `${WEATHER_URL}?type=forecast&${coords}`,
       { signal },
       "OpenWeatherMap",
     ),
