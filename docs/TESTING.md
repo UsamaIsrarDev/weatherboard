@@ -4,7 +4,7 @@ WeatherBoard has two automated layers plus a manual checklist for what only a re
 
 | Layer | Tool | Count | What it covers |
 | --- | --- | --- | --- |
-| Unit | Vitest (Node, no DOM) | 105 | pure logic: forecast grouping, time conversion, validators, reminder scheduling, `safeFetch`, `safeStorage` |
+| Unit | Vitest (Node, no DOM) | 106 | pure logic: forecast grouping, time conversion, validators, reminder scheduling, `safeFetch`, `safeStorage` |
 | End-to-end smoke | Playwright (Chromium) | 14 | search, weather, fallback, errors, favourites, last city, layout, offline banner, with all three APIs mocked |
 | Manual | checklist below | - | PWA install, service worker offline, notifications, real devices |
 
@@ -32,8 +32,9 @@ Unit tests do not depend on the machine timezone. Check that yourself with, for 
 | `hooks/useLastCity.test.ts` | validator for the saved last city |
 | `lib/reminderSettings.test.ts` | validator (time regex, city, date), defaults are never mutated, `isDue` |
 | `hooks/useReminder.test.ts` | `scheduleFromNow` (the "fires immediately" bug), 15-minute fire window boundaries |
+| `hooks/reminderCodeText.test.ts` | the weather-code text in `useReminder.ts` and in `public/sw-reminder.js` (a separate copy, since a service worker cannot import from the bundle) gives the same result for every code |
 
-To keep the tests independent of React, four small helpers were exported without any logic change: `cityLocalToUnix` (`api/openMeteo.ts`) and `hasPassedToday`, `isWithinFireWindow`, `scheduleFromNow` (`hooks/useReminder.ts`).
+To keep the tests independent of React, five small helpers were exported without any logic change: `cityLocalToUnix` (`api/openMeteo.ts`) and `getWeatherDesc`, `hasPassedToday`, `isWithinFireWindow`, `scheduleFromNow` (`hooks/useReminder.ts`).
 
 ## End-to-end smoke tests (`e2e/`)
 

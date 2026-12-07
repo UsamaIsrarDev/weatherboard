@@ -1,43 +1,33 @@
 # Known issues and roadmap
 
-Verified on 2026-11-28 with Node, `npm ci`, `npm run build`, `npm run lint`.
+Verified on 2026-12-07 with Node, `npm ci`, `npm run build`, `npm run lint`.
 
 ## Verified status
 
 | Check | Result |
 | --- | --- |
-| `npm run build` | passes (43 modules, 17 precache entries, about 392 KiB) |
+| `npm run build` | passes (44 modules, 16 precache entries, about 387 KiB) |
 | Build output | `dist/manifest.webmanifest` lists 3 icons; `dist/sw.js` contains the `weather-api` route and `importScripts` for `sw-reminder.js`; `dist/sw-reminder.js` exists |
 | `npm audit --omit=dev` | 0 vulnerabilities |
-| `npm audit` (all) | 12 moderate, all in dev tooling (eslint / typescript-eslint chain), not in the deployed bundle |
-| `npm run lint` | **5 errors, 1 warning** (below) |
-| `npm test` | 105 unit tests pass (also under 4 different timezones) |
+| `npm audit` (all) | 14 findings (13 moderate, 1 critical), all in dev tooling (`eslint`, `typescript-eslint` and `vite-plugin-pwa` build chains), not in the deployed bundle. The critical one is `cross-spawn` (Windows-only command injection) and is reachable only when running the dev tools on Windows |
+| `npm run lint` | passes, 0 problems |
+| `npm test` | 106 unit tests pass |
 | `npm run test:e2e` | 14 Playwright smoke tests pass |
 
-## Lint findings
+## Open issues
 
-| File | Rule | Suggested fix |
-| --- | --- | --- |
-| `hooks/useWeather.ts:89` | `react-hooks/set-state-in-effect` | derive the idle state when `city` is null instead of calling `setState` in the effect, or reset state when the city changes via a keyed reducer |
-| `hooks/useCitySearch.ts:102` | `react-hooks/set-state-in-effect` | derive `results/status` for queries shorter than 2 characters during render |
-| `components/CitySearch.tsx:57` | `react-hooks/set-state-in-effect` | same idea; avoid syncing state from props in an effect |
-| `components/CitySearch.tsx:71` | `react-hooks/exhaustive-deps` (warning) | add the missing dependency or restructure |
-| `components/weatherIcons.tsx:184` | `react-refresh/only-export-components` | move the non-component export to a separate file |
-| `api/getWeather.ts:204` | `no-useless-assignment` | `let isDay = true;` is overwritten in both branches; declare without the initial value |
+1. The service worker reminder has no 15-minute fire window (see [REMINDERS.md](./REMINDERS.md)); the in-page scheduler does.
+2. The weather-code text mapping exists twice (`hooks/useReminder.ts` and `public/sw-reminder.js`) because a service worker file in `public/` cannot import from the bundle. `hooks/reminderCodeText.test.ts` fails if the two copies disagree.
+3. After removing a favourite, focus is not restored (the opener button leaves the DOM).
+4. `.env` contains live keys on the author's machine. They are git-ignored, but if the file was ever shared or uploaded, rotate both keys at the provider and update the host's environment variables.
+5. Not tested on Safari / iOS. Automated tests cover pure logic and the main user flows only (see [TESTING.md](./TESTING.md)); service worker, install and notifications are manual.
 
-The README currently says "a few React Hooks findings"; the exact count is 6 problems.
+## Fixed
 
-## Other issues
-
-1. `api/searchCities.ts` header comment still says the free tier is "10 req/s". The real limit is **1 request per second and 1,000 per day**. Fix the comment.
-2. Service worker reminder has no 15-minute fire window (see [REMINDERS.md](./REMINDERS.md)).
-3. Weather-code text mapping is duplicated in `useReminder.ts` and `public/sw-reminder.js`.
-4. After removing a favourite, focus is not restored (the opener button leaves the DOM).
-5. Page heading reads "Weather Board"; the product name is "WeatherBoard".
-6. `.env` contains live keys on the author's machine. They are git-ignored, but if the file was ever shared or uploaded, rotate both keys.
-7. README placeholders to fill before submission: the live Vercel URL, and the model used for prompts 4-6 in `PROMPTS.md`.
-8. Vite template leftovers: `src/assets/react.svg`, `vite.svg`, `hero.png`, `public/icons.svg` are not referenced anywhere in `src/`, `index.html` or `vite.config.ts` (safe to delete).
-9. Not tested on Safari / iOS. Automated tests cover pure logic and the main user flows only (see [TESTING.md](./TESTING.md)); service worker, install and notifications are manual.
+- All 6 lint problems (`set-state-in-effect` in `useWeather`, `useCitySearch` and `CitySearch`, `exhaustive-deps`, `only-export-components`, `no-useless-assignment`). `conditionLabel` now lives in `components/weatherLabels.ts`.
+- Page heading now reads "WeatherBoard".
+- The GeoDB comment in `api/searchCities.ts` now says 1 request per second and 1,000 per day.
+- Unused Vite template files (`src/assets/*`, `public/icons.svg`) were removed.
 
 ## Limitations by design
 
@@ -48,8 +38,8 @@ The README currently says "a few React Hooks findings"; the exact count is 6 pro
 
 ## Roadmap
 
-1. Fix the 6 lint problems and add lint to CI.
-2. Add the unit and e2e tests to CI, and extend them to the hooks and the service worker logic.
+1. Add lint, unit tests and e2e tests to CI.
+2. Extend the tests to the hooks and the service worker logic.
 3. Small proxy (serverless function) to hold API keys; then real Web Push with VAPID for guaranteed reminders.
 4. Security headers via `vercel.json` (see [DEPLOYMENT.md](./DEPLOYMENT.md)).
 5. Optional: unit toggle (data is already stored in metric), manual dark-mode switch (the CSS already follows `prefers-color-scheme`), animated icons.
