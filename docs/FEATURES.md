@@ -2,8 +2,8 @@
 
 | # | Requirement | Implementation | Main files |
 | --- | --- | --- | --- |
-| 01 | City search with autocomplete | 200 ms debounce, `AbortController`, per-query in-memory cache, 2-char minimum, ARIA combobox (arrow keys, Enter, Escape), loading / no-results / error states with Retry | `hooks/useCitySearch.ts`, `components/CitySearch.tsx`, `api/searchCities.ts` |
-| 02 | Weather display | Current temp, humidity, wind, icon, plus 5-day forecast; loading skeleton; specific error text; note when fallback source was used | `api/getWeather.ts`, `api/openMeteo.ts`, `api/forecastUtils.ts`, `hooks/useWeather.ts`, `components/WeatherPanel.tsx` |
+| 01 | City search with autocomplete | 200 ms debounce, `AbortController`, per-query in-memory cache, 2-char minimum, ARIA combobox (arrow keys, Enter, Escape), loading / no-results / error states with Retry | `hooks/useCitySearch.ts`, `components/CitySearch.tsx`, `src/api/searchCities.ts`, proxy: root `api/cities.ts` |
+| 02 | Weather display | Current temp, humidity, wind, icon, plus 5-day forecast; loading skeleton; specific error text; note when fallback source was used | `src/api/getWeather.ts`, `src/api/openMeteo.ts`, `src/api/forecastUtils.ts`, `hooks/useWeather.ts`, `components/WeatherPanel.tsx`, proxy: root `api/weather.ts` |
 | 03 | Form validation | Validated on blur as well as on submit; messages say what failed and what to do | `components/CitySearch.tsx`, `types/errors.ts` |
 | 04 | Favourites (max 5) | `localStorage` with validation and cross-tab sync; native `<dialog>` confirm before removal; in-memory fallback with a visible note | `hooks/useFavourites.ts`, `components/FavouritesPanel.tsx`, `lib/safeStorage.ts` |
 | 05 | PWA | Manifest (192, 512, maskable icons), precache, `NetworkFirst` runtime cache for weather, last city restored, offline banner | `vite.config.ts`, `hooks/useLastCity.ts`, `hooks/useOnlineStatus.ts`, `components/OfflineBanner.tsx` |

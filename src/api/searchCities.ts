@@ -1,22 +1,17 @@
 /**
- * City search via GeoDB Cities (RapidAPI).
+ * City search via GeoDB Cities (RapidAPI), through our own proxy.
+ *
+ * The browser calls GET /api/cities (see api/cities.ts). The RapidAPI key
+ * lives on the server only, so it is never part of the JavaScript bundle.
  *
  * Docs:      https://rapidapi.com/wirefreethought/api/geodb-cities
- * Endpoint:  GET /v1/geo/cities
  * Free tier: 1 req/s, 1 000 req/day — aggressively cached in useCitySearch.
  */
 import type { AppError, City } from "../types";
 import { noResultsError } from "../types";
 import { safeFetch } from "../lib/safeFetch";
 
-const RAPIDAPI_KEY = import.meta.env.VITE_RAPIDAPI_KEY as string;
-const RAPIDAPI_HOST = "wft-geo-db.p.rapidapi.com";
-const BASE_URL = `https://${RAPIDAPI_HOST}/v1/geo`;
-
-const rapidHeaders = {
-  "x-rapidapi-key": RAPIDAPI_KEY,
-  "x-rapidapi-host": RAPIDAPI_HOST,
-};
+const CITIES_URL = "/api/cities";
 
 // Raw response shapes
 
@@ -53,15 +48,15 @@ export async function searchCities(
   const trimmed = query.trim();
   if (!trimmed) return { cities: [] };
 
-  const url = new URL(`${BASE_URL}/cities`);
-  url.searchParams.set("namePrefix", trimmed);
-  url.searchParams.set("limit", String(limit));
-  url.searchParams.set("sort", "-population");
-  url.searchParams.set("types", "CITY");
+  // sort and types are fixed by the proxy, the browser only sends what varies.
+  const params = new URLSearchParams({
+    namePrefix: trimmed,
+    limit: String(limit),
+  });
 
   const { data, error } = await safeFetch<GeoDbResponse>(
-    url.toString(),
-    { headers: rapidHeaders, signal },
+    `${CITIES_URL}?${params}`,
+    { signal },
     "GeoDB Cities",
   );
 

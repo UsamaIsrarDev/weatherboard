@@ -4,8 +4,8 @@ WeatherBoard has two automated layers plus a manual checklist for what only a re
 
 | Layer | Tool | Count | What it covers |
 | --- | --- | --- | --- |
-| Unit | Vitest (Node, no DOM) | 106 | pure logic: forecast grouping, time conversion, validators, reminder scheduling, `safeFetch`, `safeStorage` |
-| End-to-end smoke | Playwright (Chromium) | 14 | search, weather, fallback, errors, favourites, last city, layout, offline banner, with all three APIs mocked |
+| Unit | Vitest (Node, no DOM) | 139 | pure logic: forecast grouping, time conversion, validators, reminder scheduling, `safeFetch`, `safeStorage`, and the serverless proxy (validation, key handling, status mapping) |
+| End-to-end smoke | Playwright (Chromium) | 14 | search, weather, fallback, errors, favourites, last city, layout, offline banner, with the `/api` proxy and Open-Meteo mocked |
 | Manual | checklist below | - | PWA install, service worker offline, notifications, real devices |
 
 ## Commands
@@ -15,12 +15,12 @@ npm test                 # unit tests (vitest run)
 npm run test:watch       # unit tests in watch mode
 npx playwright install chromium   # once, to download the browser
 npm run test:e2e         # starts the dev server and runs the smoke tests
-npm run build            # tsc -b also type-checks the test files
+npm run build            # tsc -b also type-checks the test files and the api/ folder
 ```
 
 Unit tests do not depend on the machine timezone. Check that yourself with, for example, `TZ=Pacific/Auckland npm test` and `TZ=America/Los_Angeles npm test`.
 
-## Unit tests (`src/**/*.test.ts`)
+## Unit tests (`src/**/*.test.ts` and `api/**/*.test.ts`)
 
 | File | What it protects |
 | --- | --- |
@@ -33,12 +33,15 @@ Unit tests do not depend on the machine timezone. Check that yourself with, for 
 | `lib/reminderSettings.test.ts` | validator (time regex, city, date), defaults are never mutated, `isDue` |
 | `hooks/useReminder.test.ts` | `scheduleFromNow` (the "fires immediately" bug), 15-minute fire window boundaries |
 | `hooks/reminderCodeText.test.ts` | the weather-code text in `useReminder.ts` and in `public/sw-reminder.js` (a separate copy, since a service worker cannot import from the bundle) gives the same result for every code |
+| `api/_proxy.test.ts` (repo root, not under `src/`) | the serverless proxy with a mocked `fetch`: the server key is added and units are fixed, input validation (bad type, coordinates out of range, short or long `namePrefix`, bad `limit`) answers 400 and never calls upstream, `sort` and `types` cannot be overridden, edge cache headers, missing key gives 500, upstream 401/403/429/5xx/timeout/unreachable map to the documented statuses, and neither the upstream error body nor the key leaks into a response or the logs |
+
+Paths in the table above are relative to `src/` unless stated otherwise. The file name starts with `_` so Vercel does not deploy the test as a function.
 
 To keep the tests independent of React, five small helpers were exported without any logic change: `cityLocalToUnix` (`api/openMeteo.ts`) and `getWeatherDesc`, `hasPassedToday`, `isWithinFireWindow`, `scheduleFromNow` (`hooks/useReminder.ts`).
 
 ## End-to-end smoke tests (`e2e/`)
 
-`e2e/mocks.ts` intercepts GeoDB, OpenWeatherMap and Open-Meteo, so no API keys or network are needed and the tests are deterministic. The dev server is used (no service worker).
+`e2e/mocks.ts` intercepts the app's own `/api/cities` and `/api/weather` routes and Open-Meteo, so no API keys or network are needed and the tests are deterministic. A guard fails the test if the browser ever calls `api.openweathermap.org` or `wft-geo-db.p.rapidapi.com` directly. The dev server is used (no service worker; Playwright mocks do not see requests that a service worker makes).
 
 Scenarios: 2-character minimum and 5 forecast cards; no phantom "No cities found" after selecting; validation on blur; fallback to Open-Meteo on a 429; specific error with Retry when both weather sources fail; rejected GeoDB key; save, reload, cancel / Escape / confirm removal; refusal of a 6th favourite; corrupted `localStorage`; last city restored; no horizontal scroll at 375, 768 and 1280 px; offline banner.
 
@@ -48,7 +51,7 @@ Checked by temporarily re-introducing old bugs: browser-timezone parsing of Open
 
 ## Not covered by automated tests
 
-Service worker and offline mode with a real worker, installability, notifications and Periodic Background Sync, real devices and Safari / iOS, and the React hooks themselves (`useCitySearch`, `useWeather`) beyond what the e2e tests exercise. Use the manual checklist.
+The proxy against the real OpenWeatherMap and GeoDB APIs (tests mock them), service worker and offline mode with a real worker, installability, notifications and Periodic Background Sync, real devices and Safari / iOS, and the React hooks themselves (`useCitySearch`, `useWeather`) beyond what the e2e tests exercise. Use the manual checklist.
 
 ## Manual checklist (about 15 minutes)
 
@@ -63,7 +66,7 @@ Use `npm run build && npm run preview` for items marked (prod).
 
 **Weather**
 - [ ] Skeleton, then current conditions and exactly 5 cards, first labelled "Today".
-- [ ] Block `api.openweathermap.org` in DevTools: Open-Meteo data shows with the fallback note.
+- [ ] Block `/api/weather` in DevTools (Network > right-click the request > Block request URL), search again: Open-Meteo data shows with the fallback note.
 - [ ] Pick a city far from your timezone (Tokyo): day labels and temps look sane.
 
 **Favourites**
@@ -86,6 +89,12 @@ Use `npm run build && npm run preview` for items marked (prod).
 - [ ] Set a time that already passed: nothing fires immediately.
 - [ ] Block notifications in site settings: blocked message, rest of the app works.
 - [ ] Console: read `caches.open('weatherboard-settings')` -> `/__reminder-settings` and see the 4 fields.
+
+**Proxy (on the deployed URL)**
+- [ ] `/api/weather?type=current&lat=24.86&lon=67.01` returns JSON, and `/api/cities?namePrefix=kar` returns JSON with a `data` array.
+- [ ] `/api/weather?type=current&lat=999&lon=1` returns 400 `bad_request`.
+- [ ] Network tab while searching: requests go to `/api/...` and Open-Meteo only, never to `api.openweathermap.org` or `wft-geo-db.p.rapidapi.com`.
+- [ ] Sources tab, search all files (Ctrl+Shift+F) for the first 6 characters of each key: no match.
 
 **Layout**
 - [ ] 375, 768, 1280 px: no horizontal scroll; buttons at least 44 px.

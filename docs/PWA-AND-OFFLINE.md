@@ -12,13 +12,13 @@ Icons (in `public/`): `pwa-192x192.png` (any), `pwa-512x512.png` (any), `pwa-mas
 
 | Part | What it does |
 | --- | --- |
-| Precache | `**/*.{js,css,html,svg,png,ico}` -> app shell loads offline. `cleanupOutdatedCaches: true`, `navigateFallback: /index.html` |
-| Runtime cache `weather-api` | `NetworkFirst`, `networkTimeoutSeconds: 5`, max 4 entries, 7 days, status 200 only. Matches OWM `weather`/`forecast` and Open-Meteo `forecast` |
+| Precache | `**/*.{js,css,html,svg,png,ico}` -> app shell loads offline. `cleanupOutdatedCaches: true`, `navigateFallback: /index.html`, with `/api/...` excluded (`navigateFallbackDenylist`) so opening an API URL in the address bar reaches the function |
+| Runtime cache `weather-api` | `NetworkFirst`, `networkTimeoutSeconds: 5`, max 4 entries, 7 days, status 200 only. Matches same-origin `/api/weather` (OpenWeatherMap through the proxy) and Open-Meteo `forecast` |
 | `importScripts: ['sw-reminder.js']` | adds the reminder logic (see [REMINDERS.md](./REMINDERS.md)) |
 
 **Why `NetworkFirst`:** weather must be fresh when online; the cache is only a fallback. `CacheFirst` would show yesterday's weather forever. About 4 entries means roughly the last two cities (two requests per city).
 
-**Not cached:** GeoDB (search queries are unique and useless offline). Offline search shows the "You are offline" error.
+**Not cached:** city search, `/api/cities` (search queries are unique and useless offline). Offline search shows the "You are offline" error.
 
 ## Offline UX
 

@@ -358,3 +358,23 @@ Constraints:
 - The agent followed the constraints and only added `importScripts` to `vite.config.ts`. The service worker logic was tested in a mocked environment (via Claude chat) for six scenarios (after the time, before the time, already shown today, disabled, failed fetch, no settings). I then tested the notifications myself in the browser: the permission explainer, the test notification, a scheduled notification two minutes ahead, and a blocked-permission state.
 - Bug: enabling reminders in the afternoon (default time 08:00) fired a notification within 30 seconds, and opening the app at any time after the reminder time fired it too. A "morning reminder" must start from the next occurrence. I made enable and time changes schedule from the next occurrence and limited the in-page scheduler to a 15-minute window after the chosen time (fixed with Claude chat).
 - Design decision, documented in the README: with no backend there is no guaranteed delivery while the app is closed. I used Periodic Background Sync (Chromium, installed app, browser-chosen timing) plus an in-page scheduler, and the UI says honestly which of the two applies.
+
+---
+
+## After the six prompts: security hardening (Claude chat)
+
+These changes were not agent prompts. I did them step by step in a normal Claude chat after the six prompts above, as one branch and one pull request with several commits. Claude wrote the code and ran the checks in its own sandbox; I applied each step, committed it and tested it.
+
+**What triggered it:** while preparing the security headers I asked whether it was a security problem that the `VITE_` environment variables end up readable in the browser. The answer was yes: anything with that prefix is copied into the JavaScript bundle. It laid out three options: rotate and restrict the keys, accept and document the risk, or move the keys behind a small serverless proxy. The proxy goes beyond the client-only brief of the challenge, but I chose it because it is the only option that actually keeps the keys out of the browser.
+
+**Security headers (`vercel.json`).** A strict CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and `no-cache` for `/sw.js`. Tested against the production build in a real Chromium: no CSP violations, the service worker activates, and a control test confirmed the CSP really blocks things.
+
+**API-key proxy, in five steps:**
+
+1. `api/weather.ts`, `api/cities.ts` and `api/_shared.ts`: Vercel functions that hold `OWM_API_KEY` and `RAPIDAPI_KEY`, validate input, use a fixed upstream URL, never forward upstream error bodies, and map upstream statuses to the ones `safeFetch` already understands.
+2. `searchCities.ts` and `getWeather.ts` now call `/api/cities` and `/api/weather`; the `VITE_` variables are gone from the client. The mappers and the Open-Meteo fallback did not change. The `invalid_key` hint no longer tells users to edit a `.env` file.
+3. `vite-api-dev.ts`, a small Vite plugin that runs the same `api/` files in `npm run dev` and `npm run preview`, so local development does not need the Vercel CLI.
+4. Tests and config: the e2e mocks moved to the `/api` URLs, with a guard that fails a test if the browser ever calls OpenWeatherMap or GeoDB directly; the service worker cache rule now matches `/api/weather`; the CSP `connect-src` lost the two key-based hosts; `api/` is type-checked by `tsc -b`; 33 new unit tests cover the proxy.
+5. Documentation updated to match (README, SECURITY.md, and the files in `docs/`).
+
+**What the checks showed:** `tsc -b`, lint and the build pass, 139 unit tests and 14 e2e tests pass, `npm audit --omit=dev` reports 0, and a production build contains no key values. The proxy was tested against mocked upstream APIs only, because the sandbox had no internet; the live check against the real APIs is the deployment checklist in `docs/DEPLOYMENT.md`.
