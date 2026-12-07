@@ -3,7 +3,7 @@
  *
  * Docs:      https://rapidapi.com/wirefreethought/api/geodb-cities
  * Endpoint:  GET /v1/geo/cities
- * Free tier: 10 req/s, 1 000 req/day — aggressively cached in useCitySearch.
+ * Free tier: 1 req/s, 1 000 req/day — aggressively cached in useCitySearch.
  */
 import type { AppError, City } from "../types";
 import { noResultsError } from "../types";
