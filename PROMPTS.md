@@ -3,7 +3,7 @@
 ## IDE and tools
 
 - **Agentic IDE (primary tool):** Google Antigravity (agent chat, Agent Manager view).
-- **Models inside Antigravity:** Claude Sonnet 4.6 (Thinking) for prompts 1 to 3. The Claude quota ran out at the start of prompt 4, so I switched model: <<< TODO: write the model you used for prompts 4, 5 and 6 >>>
+- **Models inside Antigravity:** Claude Sonnet 4.6 (Thinking) for prompts 1 to 3. The Claude quota ran out at the start of prompt 4, so I switched model: Gemini Flash for prompts 4, 5 and 6.
 - **Other AI assistance (disclosure):** I also used Claude in a normal chat window for planning, code review and debugging. It reviewed each build the agent produced, found the bugs listed below, wrote the replacement versions of the files marked "(fixed with Claude chat)", and generated the PWA icon files. Every one of those changes was applied and tested by me, and the reasoning is in my notes under each prompt.
 
 Prompts are listed in the order I gave them, copied verbatim. Under each one I note what the agent got wrong and what I did about it.
