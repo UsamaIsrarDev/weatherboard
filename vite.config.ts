@@ -1,11 +1,13 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { apiDevProxy } from './vite-api-dev.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
+    apiDevProxy(), // serves /api/* locally (same code Vercel runs)
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
