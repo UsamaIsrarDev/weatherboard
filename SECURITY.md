@@ -30,7 +30,7 @@ No personal identifiers, credentials or payment data are collected. There are no
 | **Notification spam** | Mitigated | Permission asked only after an explanation and a click; at most one per day (date-based tag + `lastShownDate`); user can turn it off. |
 | **Service worker serving stale or wrong content** | Mitigated | Precache with cleanup of outdated caches, `autoUpdate`, weather uses `NetworkFirst`, only status 200 cached, only two weather APIs cached; GeoDB is never cached. |
 | **Clickjacking, MIME sniffing, injected scripts** | Open until headers are set | Use the headers in [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md). |
-| **Dependency vulnerabilities** | Low | `npm audit --omit=dev` reports 0. `npm audit` reports 12 moderate findings in dev tooling only (ESLint chain); not shipped. |
+| **Dependency vulnerabilities** | Low | `npm audit --omit=dev` reports 0. `npm audit` reports 14 findings (13 moderate, 1 critical) in dev tooling only (ESLint and `vite-plugin-pwa` build chains, e.g. `cross-spawn` on Windows); not shipped. |
 
 ## Secrets handling
 
