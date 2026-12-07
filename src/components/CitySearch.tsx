@@ -51,24 +51,30 @@ export function CitySearch({ onSelect }: Props) {
 
   const optionId = (i: number) => `${optionIdPrefix}-opt-${i}`;
 
-  // Open the listbox whenever there is something to show
-  useEffect(() => {
+  // Open the listbox whenever there is something to show. This reacts to the
+  // search result changing, so it runs while rendering (not in an effect) to
+  // avoid a cascading re-render. The guard makes it converge in one pass.
+  const [prevStatus, setPrevStatus] = useState(status);
+  const [prevResults, setPrevResults] = useState(results);
+  if (status !== prevStatus || results !== prevResults) {
+    setPrevStatus(status);
+    setPrevResults(results);
     if (status === "loading" || status === "error" || results.length > 0) {
       setIsOpen(true);
       setActiveIndex(-1);
     } else {
       setIsOpen(false);
     }
-  }, [status, results]);
+  }
 
   // Scroll active option into view
   useEffect(() => {
     if (activeIndex < 0) return;
     const el = listRef.current?.querySelector<HTMLElement>(
-      `[id="${optionId(activeIndex)}"]`,
+      `[id="${optionIdPrefix}-opt-${activeIndex}"]`,
     );
     el?.scrollIntoView({ block: "nearest" });
-  }, [activeIndex]); // optionId is stable - omitting it is intentional
+  }, [activeIndex, optionIdPrefix]);
 
   // Handlers
 

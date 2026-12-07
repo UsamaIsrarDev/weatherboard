@@ -179,18 +179,3 @@ export function WeatherIcon({ condition, isDay = true, size = 48, className }: W
       return <IconCloudy size={size} className={className} />;
   }
 }
-
-/** Screen-reader label for a condition */
-export function conditionLabel(condition: WeatherCondition, isDay = true): string {
-  const labels: Record<WeatherCondition, string> = {
-    clear: isDay ? 'Clear sky' : 'Clear night',
-    clouds: 'Cloudy',
-    rain: 'Rain',
-    drizzle: 'Drizzle',
-    thunderstorm: 'Thunderstorm',
-    snow: 'Snow',
-    mist: 'Mist or fog',
-    unknown: 'Unknown conditions',
-  };
-  return labels[condition];
-}

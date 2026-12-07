@@ -201,7 +201,7 @@ function toCurrentWeather(
   const condition = owmCodeToCondition(w?.id ?? 0);
 
   // Determine day/night from sunrise/sunset if available, else from local hour
-  let isDay = true;
+  let isDay: boolean;
   if (raw.sys?.sunrise != null && raw.sys?.sunset != null) {
     isDay = raw.dt >= raw.sys.sunrise && raw.dt < raw.sys.sunset;
   } else {

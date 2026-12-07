@@ -39,7 +39,8 @@ export interface CityCoords {
 // Hook
 
 export function useWeather(city: CityCoords | null): WeatherState {
-  const [status, setStatus] = useState<WeatherStatus>('idle');
+  // A city present on first render means a fetch starts immediately (effect below).
+  const [status, setStatus] = useState<WeatherStatus>(city ? 'loading' : 'idle');
   const [data, setData]     = useState<WeatherData | null>(null);
   const [error, setError]   = useState<AppError | null>(null);
 
@@ -51,9 +52,6 @@ export function useWeather(city: CityCoords | null): WeatherState {
     // Cancel any previous in-flight request
     abortRef.current?.abort();
     abortRef.current = new AbortController();
-
-    setStatus('loading');
-    setError(null);
 
     const result = await getWeather(c.lat, c.lon, { signal: abortRef.current.signal });
 
@@ -82,13 +80,25 @@ export function useWeather(city: CityCoords | null): WeatherState {
     setStatus('success');
   }, []);
 
+  // React to the selected city changing while rendering (not in an effect), so
+  // we never trigger a cascading re-render. A new city starts in 'loading'
+  // (the effect below does the fetch); no city goes back to 'idle'.
+  const [prevCity, setPrevCity] = useState(city);
+  if (city !== prevCity) {
+    setPrevCity(city);
+    setError(null);
+    if (city) {
+      setStatus('loading');
+    } else {
+      setStatus('idle');
+      setData(null);
+    }
+  }
+
   // Trigger a fresh fetch whenever the city changes
   useEffect(() => {
     if (!city) {
       abortRef.current?.abort();
-      setStatus('idle');
-      setData(null);
-      setError(null);
       return;
     }
 
@@ -101,7 +111,10 @@ export function useWeather(city: CityCoords | null): WeatherState {
   }, [city, run]);
 
   const retry = useCallback(() => {
-    if (cityRef.current) void run(cityRef.current);
+    if (!cityRef.current) return;
+    setStatus('loading');
+    setError(null);
+    void run(cityRef.current);
   }, [run]);
 
   return { status, data, error, retry };

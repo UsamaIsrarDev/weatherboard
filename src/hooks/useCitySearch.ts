@@ -89,19 +89,28 @@ export function useCitySearch(query: string): CitySearchState {
     setError(null);
   }, []);
 
+  const trimmed = query.trim();
+
+  // Reset to idle when the user clears the input (or types fewer than
+  // MIN_CHARS). Done while rendering instead of inside an effect so it does
+  // not cause a cascading re-render; the guard makes it converge in one pass.
+  if (
+    trimmed.length < MIN_CHARS &&
+    (status !== "idle" || results.length > 0 || error !== null)
+  ) {
+    setResults([]);
+    setStatus("idle");
+    setError(null);
+  }
+
   // Debounced effect — fires on every query change
   useEffect(() => {
     // Clear previous debounce
     if (debounceRef.current !== null) clearTimeout(debounceRef.current);
 
-    const trimmed = query.trim();
-
     if (trimmed.length < MIN_CHARS) {
-      // Reset to idle when the user clears the input
+      // Cancel any in-flight request; the state itself is reset during render
       abortRef.current?.abort();
-      setResults([]);
-      setStatus("idle");
-      setError(null);
       return;
     }
 
@@ -112,7 +121,7 @@ export function useCitySearch(query: string): CitySearchState {
     return () => {
       if (debounceRef.current !== null) clearTimeout(debounceRef.current);
     };
-  }, [query, run]);
+  }, [trimmed, run]);
 
   // Cleanup on unmount
   useEffect(() => {

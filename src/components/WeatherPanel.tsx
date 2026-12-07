@@ -8,7 +8,8 @@
  */
 import type { WeatherData } from '../hooks/useWeather';
 import type { AppError } from '../types';
-import { WeatherIcon, conditionLabel } from './weatherIcons';
+import { WeatherIcon } from './weatherIcons';
+import { conditionLabel } from './weatherLabels';
 import './WeatherPanel.css';
 
 // Helpers
